@@ -1065,6 +1065,7 @@ window.__spidey = {
         e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10){
       e.preventDefault();
       e.stopPropagation();
+      window.__btnHits = (window.__btnHits || 0) + 1;
       toggle();
     }
   }, true);

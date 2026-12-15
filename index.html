@@ -87,6 +87,7 @@
       Object.defineProperty(ctx, 'destination', { configurable: true, get: function(){ return g; } });
       window.__muteGain = g;
       window.__muteCtx = ctx;
+      try { if (window.__applyMute) window.__applyMute(); } catch (e2) {}
     } catch (e) {}
     return ctx;
   }
@@ -1043,11 +1044,14 @@ window.__spidey = {
     var g = window.__muteGain, c = window.__muteCtx;
     if (g && c) {
       var v = muted ? 0 : 1;
-      try { g.gain.setTargetAtTime(v, c.currentTime, 0.008); }
-      catch (e) { try { g.gain.value = v; } catch (e2) {} }
+      try {
+        g.gain.cancelScheduledValues(c.currentTime);
+        g.gain.setTargetAtTime(v, c.currentTime, 0.01);
+      } catch (e) { try { g.gain.value = v; } catch (e2) {} }
     }
     b.className = muted ? 'off' : '';
   }
+  window.__applyMute = apply;
   try {
     if (window.localStorage && localStorage.getItem('spidey-mute') === '1') { muted = true; }
   } catch (e) {}
@@ -1065,7 +1069,6 @@ window.__spidey = {
         e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10){
       e.preventDefault();
       e.stopPropagation();
-      window.__btnHits = (window.__btnHits || 0) + 1;
       toggle();
     }
   }, true);

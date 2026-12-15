@@ -62,8 +62,9 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 @keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .swt{animation:swt 5.5s ease-in-out infinite alternate}
 @keyframes swt{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
-#rays{position:absolute;inset:0;will-change:transform;animation:spin 70s linear infinite}
+#rays{position:absolute;inset:0;will-change:transform;animation:spin 120s linear infinite;opacity:.85}
 #rays svg{display:block;width:100%;height:100%}
+#rays{contain:paint}
 @keyframes spin{to{transform:rotate(360deg)}}
 .eyes{transform-box:fill-box;transform-origin:50% 55%}
 .paused *{animation-play-state:paused!important}
@@ -103,20 +104,21 @@ window.addEventListener('error', function(){ S.errors++; });
 window.addEventListener('unhandledrejection', function(){ S.errors++; });
 
 /* ============================================================
-   配色
+   配色（クラシックなスパイディ）
    ============================================================ */
-var INK = '#24213B';
-var COL = { hood:'#F0553A', hoodD:'#C63C25', limb:'#6A4FD3', limbD:'#4A35A6',
-            glove:'#FFC83A', skin:'#FFE1C6', cheek:'#FF9AA4' };
+var INK = '#17151F';
+var COL = { red:'#D8232B', redD:'#A2141A', blue:'#1B57AC', blueD:'#0E3670',
+            white:'#FFFFFF', lens:'#FFFFFF' };
+function f1(v){ return (Math.round(v*10)/10); }
 
 /* ============================================================
-   主人公（オリジナルの「クモの子」）: 関節データから組む
+   主人公（スパイディ）: 関節データから組む
    200x300 空間 / 接地線 y≈292 / ルート <g class="rig">
-   腕・脚 = [肩/股, 肘/膝, 手/足]。6ポーズの関節位置は v1 素材を踏襲
+   赤マスク（巣の線＋大きな白いレンズ）/ 赤い胴に黒いクモ / 青い脚 / 赤いブーツ
    ============================================================ */
 var LEG_STAND = [[88,204,86,244,84,280],[112,204,114,244,116,280]];
 var POSES = {
-  stand:   { hd:[100,84], tilt:0,  ty:136, th:70, face:'smile',
+  stand:   { hd:[100,84], tilt:0,  ty:136, th:70, face:'look',
              arms:[[78,150,70,188,66,224],[122,150,130,188,134,224]], legs:LEG_STAND },
   point:   { hd:[100,84], tilt:-5, ty:136, th:70, face:'look',
              arms:[[78,150,70,188,64,222],[122,150,152,144,172,116]],
@@ -127,83 +129,99 @@ var POSES = {
   surprise:{ hd:[100,82], tilt:0,  ty:136, th:70, face:'wow',
              arms:[[78,150,50,156,36,182],[122,150,150,156,164,182]],
              legs:[[88,204,84,244,82,280],[112,204,116,244,118,280]] },
-  crouch:  { hd:[100,116], tilt:3, ty:168, th:60, face:'smile',
+  crouch:  { hd:[100,116], tilt:3, ty:168, th:60, face:'look',
              arms:[[78,182,60,206,46,222],[122,182,140,206,154,222]],
              legs:[[88,224,62,250,72,280],[112,224,138,250,128,280]] },
-  walk:    { hd:[100,84], tilt:2,  ty:136, th:70, face:'smile',
+  walk:    { hd:[100,84], tilt:2,  ty:136, th:70, face:'look',
              arms:[[78,150,66,186,56,218],[122,150,134,186,148,214]],
              legs:[[88,204,80,244,68,280],[112,204,126,238,136,268]] },
-  wave:    { hd:[100,84], tilt:5,  ty:136, th:70, face:'grin',
+  wave:    { hd:[100,84], tilt:5,  ty:136, th:70, face:'joy',
              arms:[[78,150,70,188,66,224],[122,148,150,130,156,94]], legs:LEG_STAND }
 };
 
 function ln(a,b,c,d,col,w){
   return '<path d="M'+a+' '+b+' L'+c+' '+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
 }
-/* 輪郭 = 太さ+12（片側6 ≒ 胴の8pxと合わせて8px相当の黒縁）、関節に濃い丸を置いて肘・膝を見せる */
-function limbSVG(p, w1, w2){
+/* 手足: 黒縁＋本体。関節（肘・膝）に濃い丸を置いて曲がりを見せる */
+function limbSVG(p, w1, w2, main, dark){
   return ln(p[0],p[1],p[2],p[3],INK,w1+12) + ln(p[2],p[3],p[4],p[5],INK,w2+12) +
-         ln(p[0],p[1],p[2],p[3],COL.limb,w1) + ln(p[2],p[3],p[4],p[5],COL.limb,w2) +
-         '<circle cx="'+p[2]+'" cy="'+p[3]+'" r="'+(w2*0.42)+'" fill="'+COL.limbD+'"/>';
+         ln(p[0],p[1],p[2],p[3],main,w1) + ln(p[2],p[3],p[4],p[5],main,w2) +
+         '<circle cx="'+p[2]+'" cy="'+p[3]+'" r="'+(w2*0.42)+'" fill="'+dark+'"/>';
 }
-function eyeOpen(x,y,rx,ry,px,py,pr){
-  return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#FFFFFF" stroke="'+INK+'" stroke-width="4.5"/>'+
-         '<circle cx="'+(x+px)+'" cy="'+(y+py)+'" r="'+pr+'" fill="'+INK+'"/>'+
-         '<circle cx="'+(x+px-1.8)+'" cy="'+(y+py-2)+'" r="2.2" fill="#FFFFFF"/>';
-}
-function faceSVG(kind, x, y){
-  var s = '', ex = 15, ey = y + 6;
-  if (kind === 'joy'){
-    s += '<g class="eyes"><path d="M'+(x-ex-10)+' '+(ey+3)+' Q'+(x-ex)+' '+(ey-10)+' '+(x-ex+10)+' '+(ey+3)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/>'+
-         '<path d="M'+(x+ex-10)+' '+(ey+3)+' Q'+(x+ex)+' '+(ey-10)+' '+(x+ex+10)+' '+(ey+3)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/></g>';
-    s += '<path d="M'+(x-14)+' '+(y+25)+' Q'+x+' '+(y+48)+' '+(x+14)+' '+(y+25)+' Z" fill="'+INK+'"/>'+
-         '<path d="M'+(x-7)+' '+(y+36)+' Q'+x+' '+(y+31)+' '+(x+7)+' '+(y+36)+' Q'+x+' '+(y+42)+' '+(x-7)+' '+(y+36)+'Z" fill="#FF7C8A"/>';
-  } else if (kind === 'wow'){
-    s += '<g class="eyes">'+eyeOpen(x-ex-1,ey-1,12.5,15,0,1,5)+eyeOpen(x+ex+1,ey-1,12.5,15,0,1,5)+'</g>';
-    s += '<ellipse cx="'+x+'" cy="'+(y+31)+'" rx="7" ry="9" fill="'+INK+'"/>';
-  } else if (kind === 'look'){
-    s += '<g class="eyes">'+eyeOpen(x-ex,ey,10.5,13,3,-2,5.5)+eyeOpen(x+ex,ey,10.5,13,3,-2,5.5)+'</g>';
-    s += '<ellipse cx="'+(x+2)+'" cy="'+(y+30)+'" rx="6" ry="7" fill="'+INK+'"/>';
-  } else if (kind === 'grin'){
-    s += '<g class="eyes">'+eyeOpen(x-ex,ey,10.5,13,1,2.5,5.5)+eyeOpen(x+ex,ey,10.5,13,1,2.5,5.5)+'</g>';
-    s += '<path d="M'+(x-12)+' '+(y+26)+' Q'+x+' '+(y+42)+' '+(x+12)+' '+(y+26)+' Z" fill="'+INK+'"/>';
-  } else {
-    s += '<g class="eyes">'+eyeOpen(x-ex,ey,10.5,13,1,2.5,5.5)+eyeOpen(x+ex,ey,10.5,13,1,2.5,5.5)+'</g>';
-    s += '<path d="M'+(x-9)+' '+(y+29)+' Q'+x+' '+(y+37)+' '+(x+9)+' '+(y+29)+'" fill="none" stroke="'+INK+'" stroke-width="4.5" stroke-linecap="round"/>';
+/* マスクの巣: 放射線＋同心円 */
+function webMask(hx, hy, r, spokes){
+  var s = '', i, a, x1, y1, x2, y2, rr, rings = [0.36, 0.66, 0.92];
+  for (i = 0; i < spokes; i++){
+    a = (Math.PI * 2 / spokes) * i - Math.PI / 2;
+    x1 = hx + Math.cos(a) * (r * 0.12); y1 = hy + Math.sin(a) * (r * 0.12);
+    x2 = hx + Math.cos(a) * (r - 2);    y2 = hy + Math.sin(a) * (r - 2);
+    s += '<path d="M'+f1(x1)+' '+f1(y1)+' L'+f1(x2)+' '+f1(y2)+'" stroke="'+INK+'" stroke-width="3.4" stroke-linecap="round" fill="none"/>';
   }
+  for (i = 0; i < rings.length; i++){
+    rr = f1(r * rings[i]);
+    s += '<circle cx="'+hx+'" cy="'+hy+'" r="'+rr+'" fill="none" stroke="'+INK+'" stroke-width="3.4"/>';
+  }
+  return s;
+}
+/* 目（レンズ）: 形と大きさだけで表情をつくる */
+function lensSVG(kind, hx, hy){
+  var dx = 24, dy = -3, rx = 18, ry = 26, tilt = 26, off = 0, s = '';
+  if (kind === 'joy'){ ry = 13; dy = 3; tilt = 18; }
+  else if (kind === 'wow'){ rx = 20; ry = 30; tilt = 20; }
+  else if (kind === 'look'){ off = 4; }
+  var sides = [-1, 1], i;
+  for (i = 0; i < 2; i++){
+    var cx = hx + sides[i] * dx + off;
+    s += '<ellipse cx="'+f1(cx)+'" cy="'+(hy + dy)+'" rx="'+rx+'" ry="'+ry+'" fill="'+COL.lens+'" stroke="'+INK+'" stroke-width="8.5" transform="rotate('+(sides[i]*tilt)+' '+f1(cx)+' '+(hy + dy)+')"/>';
+  }
+  return s;
+}
+/* 胸のクモ（黒） */
+function emblemSVG(cx, cy){
+  var s = '<g fill="none" stroke="'+INK+'" stroke-width="3.4" stroke-linecap="round">';
+  s += '<path d="M'+(cx-2)+' '+(cy-6)+' Q'+(cx-13)+' '+(cy-16)+' '+(cx-16)+' '+(cy-19)+'"/>';
+  s += '<path d="M'+(cx+2)+' '+(cy-6)+' Q'+(cx+13)+' '+(cy-16)+' '+(cx+16)+' '+(cy-19)+'"/>';
+  s += '<path d="M'+(cx-3)+' '+(cy-3)+' Q'+(cx-14)+' '+(cy-8)+' '+(cx-17)+' '+(cy-10)+'"/>';
+  s += '<path d="M'+(cx+3)+' '+(cy-3)+' Q'+(cx+14)+' '+(cy-8)+' '+(cx+17)+' '+(cy-10)+'"/>';
+  s += '<path d="M'+(cx-3)+' '+(cy+2)+' Q'+(cx-14)+' '+(cy+7)+' '+(cx-17)+' '+(cy+11)+'"/>';
+  s += '<path d="M'+(cx+3)+' '+(cy+2)+' Q'+(cx+14)+' '+(cy+7)+' '+(cx+17)+' '+(cy+11)+'"/>';
+  s += '<path d="M'+(cx-2)+' '+(cy+5)+' Q'+(cx-12)+' '+(cy+15)+' '+(cx-15)+' '+(cy+19)+'"/>';
+  s += '<path d="M'+(cx+2)+' '+(cy+5)+' Q'+(cx+12)+' '+(cy+15)+' '+(cx+15)+' '+(cy+19)+'"/>';
+  s += '</g>';
+  s += '<ellipse cx="'+cx+'" cy="'+(cy-3)+'" rx="4.6" ry="6.2" fill="'+INK+'"/>';
+  s += '<ellipse cx="'+cx+'" cy="'+(cy+5.5)+'" rx="5.6" ry="7.4" fill="'+INK+'"/>';
   return s;
 }
 function heroSVG(name){
   var P = POSES[name], hx = P.hd[0], hy = P.hd[1], ty = P.ty, th = P.th, i, A, Lg;
   var s = '<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig">';
-  for (i = 0; i < 2; i++) s += limbSVG(P.legs[i], 17, 15);
+
+  /* 脚（青）＋ブーツ（赤） */
+  for (i = 0; i < 2; i++) s += limbSVG(P.legs[i], 17, 15, COL.blue, COL.blueD);
   for (i = 0; i < 2; i++){
     Lg = P.legs[i];
-    s += '<ellipse cx="'+(Lg[4]+(i?3:-3))+'" cy="'+(Lg[5]+6)+'" rx="16" ry="9" fill="'+COL.hood+'" stroke="'+INK+'" stroke-width="6"/>';
+    s += '<rect x="'+(Lg[4]-14)+'" y="'+(Lg[5]-18)+'" width="28" height="26" rx="10" fill="'+COL.red+'" stroke="'+INK+'" stroke-width="6"/>';
   }
-  s += '<rect x="72" y="'+ty+'" width="56" height="'+th+'" rx="24" fill="'+COL.hood+'"/>';
-  s += '<path d="M72 '+(ty+th-20)+' H128 V'+(ty+th-24)+' Q128 '+(ty+th)+' 104 '+(ty+th)+' H96 Q72 '+(ty+th)+' 72 '+(ty+th-24)+'Z" fill="'+COL.limb+'"/>';
-  s += '<rect x="72" y="'+ty+'" width="56" height="'+th+'" rx="24" fill="none" stroke="'+INK+'" stroke-width="8"/>';
-  s += '<circle cx="100" cy="'+(ty+27)+'" r="13" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="4.5"/>';
-  s += '<path d="M100 '+(ty+19)+' L102.6 '+(ty+24.6)+' L108.6 '+(ty+25.2)+' L104 '+(ty+29)+' L105.4 '+(ty+35)+' L100 '+(ty+31.8)+' L94.6 '+(ty+35)+' L96 '+(ty+29)+' L91.4 '+(ty+25.2)+' L97.4 '+(ty+24.6)+'Z" fill="#FFFFFF"/>';
-  for (i = 0; i < 2; i++) s += limbSVG(P.arms[i], 16, 14);
+  /* 胴（赤）＋青い脇＋胸のクモ */
+  s += '<rect x="74" y="'+ty+'" width="52" height="'+th+'" rx="19" fill="'+COL.red+'"/>';
+  s += '<path d="M76 '+(ty+14)+' Q74 '+(ty+40)+' 78 '+(ty+th-6)+' L84 '+(ty+th-6)+' Q80 '+(ty+40)+' 82 '+(ty+16)+'Z" fill="'+COL.blue+'"/>';
+  s += '<path d="M124 '+(ty+14)+' Q126 '+(ty+40)+' 122 '+(ty+th-6)+' L116 '+(ty+th-6)+' Q120 '+(ty+40)+' 118 '+(ty+16)+'Z" fill="'+COL.blue+'"/>';
+  s += '<rect x="74" y="'+ty+'" width="52" height="'+th+'" rx="19" fill="none" stroke="'+INK+'" stroke-width="8"/>';
+  s += emblemSVG(100, ty + 30);
+  /* 腕（赤）＋グローブ */
+  for (i = 0; i < 2; i++) s += limbSVG(P.arms[i], 16, 14, COL.red, COL.redD);
   for (i = 0; i < 2; i++){
     A = P.arms[i];
-    s += '<circle cx="'+A[0]+'" cy="'+A[1]+'" r="13" fill="'+COL.hood+'" stroke="'+INK+'" stroke-width="5"/>';
-    s += '<circle cx="'+A[4]+'" cy="'+A[5]+'" r="12.5" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="5.5"/>';
-    s += '<circle cx="'+(A[4]-3)+'" cy="'+(A[5]-4)+'" r="3.4" fill="#FFF3C4"/>';
+    s += '<circle cx="'+A[0]+'" cy="'+A[1]+'" r="11" fill="'+COL.red+'" stroke="'+INK+'" stroke-width="5"/>';
+    s += '<circle cx="'+A[4]+'" cy="'+A[5]+'" r="13" fill="'+COL.red+'" stroke="'+INK+'" stroke-width="6"/>';
   }
+  /* 首 */
+  s += '<rect x="90" y="'+(ty-14)+'" width="20" height="22" rx="8" fill="'+COL.red+'"/>';
+  /* 頭（赤マスク＋巣＋レンズ） */
   s += '<g transform="rotate('+P.tilt+' '+hx+' '+(hy+50)+')">';
-  s += '<g><path d="M'+(hx-30)+' '+(hy-46)+' Q'+(hx-40)+' '+(hy-62)+' '+(hx-46)+' '+(hy-76)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/>'+
-       '<circle cx="'+(hx-46)+'" cy="'+(hy-80)+'" r="9.5" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="5"/></g>';
-  s += '<g><path d="M'+(hx+30)+' '+(hy-46)+' Q'+(hx+40)+' '+(hy-62)+' '+(hx+46)+' '+(hy-76)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/>'+
-       '<circle cx="'+(hx+46)+'" cy="'+(hy-80)+'" r="9.5" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="5"/></g>';
-  s += '<circle cx="'+hx+'" cy="'+hy+'" r="58" fill="'+COL.hood+'" stroke="'+INK+'" stroke-width="8"/>';
-  s += '<ellipse cx="'+(hx-24)+'" cy="'+(hy-30)+'" rx="17" ry="9" fill="#FFFFFF" opacity=".32" transform="rotate(-32 '+(hx-24)+' '+(hy-30)+')"/>';
-  s += '<ellipse cx="'+hx+'" cy="'+(hy+12)+'" rx="41" ry="34" fill="'+COL.skin+'" stroke="'+INK+'" stroke-width="5.5"/>';
-  s += '<ellipse cx="'+(hx-27)+'" cy="'+(hy+23)+'" rx="7" ry="4.5" fill="'+COL.cheek+'" opacity=".75"/>';
-  s += '<ellipse cx="'+(hx+27)+'" cy="'+(hy+23)+'" rx="7" ry="4.5" fill="'+COL.cheek+'" opacity=".75"/>';
-  s += faceSVG(P.face, hx, hy);
+  s += '<circle cx="'+hx+'" cy="'+hy+'" r="58" fill="'+COL.red+'" stroke="'+INK+'" stroke-width="8"/>';
+  s += webMask(hx, hy, 58, 12);
+  s += lensSVG(P.face, hx, hy);
   s += '</g></g></svg>';
   return s;
 }
@@ -213,12 +231,12 @@ for (var pk in POSES) SPRITES[pk] = heroSVG(pk);
 var SPIDER = '<svg viewBox="0 0 120 120" overflow="visible" aria-hidden="true" focusable="false"><g class="rig">'+
   ['M38 62 L24 48 L12 52','M36 74 L20 74 L10 84','M38 86 L24 96 L14 106','M84 62 L96 48 L108 52','M84 74 L100 74 L110 84','M82 86 L96 96 L106 106']
    .map(function(d){ return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('')+
-  '<ellipse cx="60" cy="80" rx="30" ry="28" fill="'+COL.limb+'" stroke="'+INK+'" stroke-width="6"/>'+
-  '<circle cx="60" cy="46" r="21" fill="'+COL.limb+'" stroke="'+INK+'" stroke-width="6"/>'+
+  '<ellipse cx="60" cy="80" rx="30" ry="28" fill="'+COL.blue+'" stroke="'+INK+'" stroke-width="6"/>'+
+  '<circle cx="60" cy="46" r="21" fill="'+COL.blue+'" stroke="'+INK+'" stroke-width="6"/>'+
   '<g class="eyes"><ellipse cx="50" cy="44" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="'+INK+'" stroke-width="4.5"/><circle cx="51.5" cy="46" r="4.4" fill="'+INK+'"/>'+
   '<ellipse cx="70" cy="44" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="'+INK+'" stroke-width="4.5"/><circle cx="71.5" cy="46" r="4.4" fill="'+INK+'"/></g>'+
   '<path d="M54 58 Q60 63 66 58" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/>'+
-  '<circle cx="60" cy="90" r="7" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="3"/></g></svg>';
+  '<circle cx="60" cy="90" r="7" fill="'+COL.red+'" stroke="'+INK+'" stroke-width="3"/></g></svg>';
 
 function handPt(name){ var A = (POSES[name] || POSES.stand).arms[1]; return [A[4], A[5]]; }
 

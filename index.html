@@ -1013,7 +1013,7 @@ window.__spidey = {
   background:rgba(255,255,255,.72);
   box-shadow:0 3px 10px rgba(16,19,25,.14);
   display:flex;align-items:center;justify-content:center;
-  -webkit-appearance:none;appearance:none;z-index:60;cursor:pointer;
+  -webkit-appearance:none;appearance:none;z-index:100;cursor:pointer;
   transition:transform .12s ease,background .2s ease,opacity .2s ease;
   touch-action:none;-webkit-tap-highlight-color:transparent;}
 #sndBtn svg{display:block;width:38px;height:38px}
@@ -1053,13 +1053,21 @@ window.__spidey = {
   } catch (e) {}
   apply();
 
-  b.addEventListener('pointerdown', function(e){
-    e.preventDefault();
-    e.stopPropagation();
+  function toggle(){
     muted = !muted;
     apply();
     try { localStorage.setItem('spidey-mute', muted ? '1' : '0'); } catch (e2) {}
-  }, { passive: false });
+  }
+  /* キャラの当たり判定に隠れても必ず拾う（capture 段で先に処理する） */
+  window.addEventListener('pointerdown', function(e){
+    var r = b.getBoundingClientRect();
+    if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 &&
+        e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10){
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    }
+  }, true);
   b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); });
 })();
 </script>

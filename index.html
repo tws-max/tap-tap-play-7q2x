@@ -5,61 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#FFF6DF">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#8FD0FF">
 <title></title>
 <link rel="icon" href="data:,">
-<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="robots" content="noindex,nofollow">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{height:100%;overflow:hidden;background:#FFF6DF;
-    -webkit-text-size-adjust:100%;overscroll-behavior:none;}
-  body{touch-action:none;user-select:none;-webkit-user-select:none;
-    -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
-    font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;
+  background:#8FD0FF;-webkit-text-size-adjust:100%}
+body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+#root{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;touch-action:none;contain:strict}
+#probe{position:absolute;inset:0;visibility:hidden;pointer-events:none;
+  padding:max(40px,env(safe-area-inset-top)) max(40px,env(safe-area-inset-right))
+          max(40px,env(safe-area-inset-bottom)) max(40px,env(safe-area-inset-left))}
+@media (orientation:landscape){#probe{padding-bottom:max(80px,env(safe-area-inset-bottom))}}
 
-  #root{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;
-    touch-action:none;contain:layout paint;}
+.sky{position:absolute;inset:0}
+#sky0{background:linear-gradient(180deg,#6EC3FF 0%,#A9DDFF 46%,#E6F6FF 72%,#FFF6DC 100%)}
+#sky1{background:linear-gradient(180deg,#8DB8FF 0%,#C4D8FF 40%,#FFE3C8 70%,#FFEFD6 100%);opacity:0}
+#sky2{background:linear-gradient(180deg,#9FD9F2 0%,#D3F0F0 45%,#FFF3C4 75%,#FFF8E6 100%);opacity:0}
+#sun{position:absolute;width:34vmin;height:34vmin;right:4%;top:2%;pointer-events:none}
+#sun>svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+#beams{position:absolute;left:0;top:0;width:100%;height:70%;pointer-events:none;opacity:.35}
+#beams svg{display:block;width:100%;height:100%}
+#clouds{position:absolute;inset:0;pointer-events:none}
+.cloud{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.cloud svg{display:block;width:100%;height:100%;overflow:visible}
 
-  /* セーフエリア（四辺40pt / 横向き下80pt）を実測するための不可視プローブ */
-  #probe{position:absolute;inset:0;visibility:hidden;pointer-events:none;
-    padding:max(40px,env(safe-area-inset-top)) max(40px,env(safe-area-inset-right))
-            max(40px,env(safe-area-inset-bottom)) max(40px,env(safe-area-inset-left));}
-  @media (orientation:landscape){
-    #probe{padding-bottom:max(80px,env(safe-area-inset-bottom));}
-  }
+.L{position:absolute;left:-32px;top:-24px;right:-32px;bottom:-24px;pointer-events:none;will-change:transform}
+.L svg{display:block;width:100%;height:100%}
+#ropes,#actors,#fx{position:absolute;inset:0;pointer-events:none}
 
-  .sky{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;}
-  .sky.on{opacity:1;}
+.actor{position:absolute;left:0;top:0;display:none;pointer-events:none}
+.actor .bd{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;will-change:transform,opacity}
+.actor .sh{position:absolute;left:14%;width:72%;height:7%;bottom:-3.5%;border-radius:50%;
+  background:rgba(28,58,30,.26);will-change:transform,opacity}
+.actor svg{display:block;width:100%;height:100%;overflow:visible}
+.bush{position:absolute;left:0;top:0;display:none;transform-origin:50% 100%;will-change:transform}
+.bush svg{display:block;width:100%;height:100%;overflow:visible}
 
-  #scene{position:absolute;inset:0;overflow:hidden;}
+.rope{position:absolute;left:0;top:0;width:6px;height:100px;margin-left:-3px;border-radius:3px;
+  background:#FFFFFF;box-shadow:0 0 0 1.5px rgba(46,56,96,.38);transform-origin:50% 0;opacity:0;will-change:transform,opacity}
+.star{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:0;will-change:transform,opacity;
+  clip-path:polygon(50% 0%,62% 34%,98% 36%,69% 58%,80% 94%,50% 73%,20% 94%,31% 58%,2% 36%,38% 34%)}
+.ring{position:absolute;left:0;top:0;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;
+  border:7px solid rgba(255,255,255,.95);background:rgba(255,214,90,.12);opacity:0;will-change:transform,opacity}
+.pollen{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;
+  background:radial-gradient(circle,#FFFDF0 0%,#FFE680 45%,rgba(255,230,128,0) 72%);will-change:transform,opacity}
 
-  /* 素材の支点は足元（Designer 指定の1行） */
-  .rig{transform-box:fill-box;transform-origin:50% 100%;}
+/* SVG 内の常時アニメ（transform のみ） */
+.sway{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform}
+.sway svg{display:block;width:100%;height:100%;overflow:visible}
+.sw{animation:sw 2.8s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.swt{animation:swt 5.5s ease-in-out infinite alternate}
+@keyframes swt{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+#rays{position:absolute;inset:0;will-change:transform;animation:spin 70s linear infinite}
+#rays svg{display:block;width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eyes{transform-box:fill-box;transform-origin:50% 55%}
+.paused *{animation-play-state:paused!important}
 
-  .actor{position:absolute;left:0;top:0;z-index:1;transform-origin:50% 100%;
-    pointer-events:none;will-change:transform,opacity;backface-visibility:hidden;
-    opacity:1;transition:opacity .22s linear;}
-  .actor svg{display:block;width:100%;height:100%;overflow:visible;}
-
-  #thread{position:absolute;top:0;left:0;width:5px;height:0;margin-left:-2.5px;z-index:3;
-    background:#FFFFFF;border-radius:3px;opacity:0;transition:opacity .2s linear;
-    box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none;}
-
-  #bushes{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
-  .bush{position:absolute;left:0;top:0;transform-origin:50% 100%;
-    pointer-events:none;will-change:transform,opacity;}
-  .bush svg{display:block;width:100%;height:100%;overflow:visible;}
-
-  #fx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible;}
-  .ripple{position:absolute;width:120px;height:120px;border-radius:50%;
-    border:5px solid rgba(255,255,255,.95);background:rgba(255,201,60,.10);
-    transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;}
-  .star{position:absolute;width:22px;height:22px;background:#FFC93C;
-    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
-    transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;}
-  .glow{position:absolute;width:200px;height:200px;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,201,60,.75) 0%,rgba(255,201,60,0) 70%);
-    transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;}
+#snd{position:absolute;top:max(40px,env(safe-area-inset-top));left:max(40px,env(safe-area-inset-left));
+  width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.78);
+  box-shadow:0 4px 12px rgba(30,50,90,.18);z-index:50;will-change:transform}
+#snd svg{position:absolute;left:19px;top:19px;width:38px;height:38px}
+#snd .slash{opacity:0}
+#snd.off .slash{opacity:1}
+#snd.off{background:rgba(255,255,255,.5)}
 </style>
 </head>
 <body>
@@ -67,1012 +82,1040 @@
   <div id="probe"></div>
   <div class="sky" id="sky0"></div>
   <div class="sky" id="sky1"></div>
-  <div id="scene">
-    <div id="thread"></div>
-    <div id="bushes"></div>
-    <div id="fx"></div>
-  </div>
+  <div class="sky" id="sky2"></div>
+  <div id="beams"></div>
+  <div id="sun"></div>
+  <div id="clouds"></div>
+  <div class="L" id="far"></div>
+  <div class="L" id="mid"></div>
+  <div id="ropes"></div>
+  <div id="actors"></div>
+  <div class="L" id="fore"></div>
+  <div id="fx"></div>
+  <div id="snd" role="button" aria-label="sound"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M6 15 L13 15 L22 7 L22 33 L13 25 L6 25 Z" fill="#3A3F8F"/><path d="M27 14 Q32 20 27 26" fill="none" stroke="#3A3F8F" stroke-width="3.4" stroke-linecap="round"/><path d="M31 10 Q39 20 31 30" fill="none" stroke="#3A3F8F" stroke-width="3.4" stroke-linecap="round"/><path class="slash" d="M7 6 L33 34" fill="none" stroke="#E5482F" stroke-width="4.6" stroke-linecap="round"/></svg></div>
 </div>
-<script>
-/* 音のオン/オフ用フック（AudioContext の出力を1か所で握る） */
-(function(){
-  var Orig = window.AudioContext || window.webkitAudioContext;
-  if (!Orig) return;
-  function Wrapped(){
-    var ctx = new Orig();
-    try {
-      var g = ctx.createGain();
-      g.gain.value = 1;
-      g.connect(ctx.destination);
-      Object.defineProperty(ctx, 'destination', { configurable: true, get: function(){ return g; } });
-      window.__muteGain = g;
-      window.__muteCtx = ctx;
-      try { if (window.__applyMute) window.__applyMute(); } catch (e2) {}
-    } catch (e) {}
-    return ctx;
-  }
-  Wrapped.prototype = Orig.prototype;
-  try { window.AudioContext = Wrapped; } catch (e) {}
-  try { window.webkitAudioContext = Wrapped; } catch (e) {}
-})();
-</script>
 <script>
 (function(){
 "use strict";
 
-/* ============================================================
-   素材（Designer 納品そのまま / 仕様 v1 §6 契約）
-   ============================================================ */
-var SPRITES = {
-  stand: `<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig"><path d="M 88.0 206.0 L 85.0 248.0 L 85.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 88.0 206.0 L 85.0 248.0 L 85.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 116.0 248.0 L 116.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 116.0 248.0 L 116.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="84.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="117.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 80.0 152.0 L 72.4 195.3 L 67.8 239.1" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 80.0 152.0 L 72.4 195.3 L 67.8 239.1" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67.8" cy="239.1" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 120.0 152.0 L 127.6 195.3 L 132.2 239.1" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 120.0 152.0 L 127.6 195.3 L 132.2 239.1" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="132.2" cy="239.1" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><rect x="72.0" y="140.0" width="56.0" height="68.0" rx="22" fill="#D7263D" stroke="#101319" stroke-width="8"/><ellipse cx="100.0" cy="176.3" rx="5.2" ry="6.4" fill="#FFFFFF"/><circle cx="100.0" cy="165.8" r="3.6" fill="#FFFFFF"/><path d="M 97.0 171.3 Q 91.0 162.3 87.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 162.3 113.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 168.3 86.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 168.3 114.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 174.3 86.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 174.3 114.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 91.0 180.3 87.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 180.3 113.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><clipPath id="stand-hood"><ellipse cx="100.0" cy="100.0" rx="54" ry="52"/></clipPath><ellipse cx="100.0" cy="100.0" rx="54" ry="52" fill="#D7263D" stroke="#101319" stroke-width="8"/><g clip-path="url(#stand-hood)"><path d="M 100.0 52.2 L 223.6 92.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 193.5 142.5" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 144.5 174.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 86.4 181.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 31.1 162.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -10.2 121.0" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -29.3 65.7" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="18.0" ry="17.6" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="32.0" ry="31.4" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="46.0" ry="45.1" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="60.0" ry="58.8" fill="none" stroke="#101319" stroke-width="3.4"/></g><ellipse cx="79.0" cy="94.0" rx="16.5" ry="21" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(8 79.0 94.0)"/><ellipse cx="121.0" cy="94.0" rx="16.5" ry="21" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(-8 121.0 94.0)"/><path d="M 89 132.0 Q 100 142.0 111 132.0" fill="none" stroke="#101319" stroke-width="5" stroke-linecap="round"/></g></svg>`,
-  point: `<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig"><path d="M 88.0 206.0 L 84.0 250.0 L 85.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 88.0 206.0 L 84.0 250.0 L 85.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 120.0 250.0 L 121.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 120.0 250.0 L 121.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="84.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="123.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 80.0 152.0 L 69.4 194.7 L 61.7 238.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 80.0 152.0 L 69.4 194.7 L 61.7 238.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="61.7" cy="238.0" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 124.0 156.0 L 161.6 150.7 L 177.5 125.3" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 124.0 156.0 L 161.6 150.7 L 177.5 125.3" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="177.5" cy="125.3" r="9" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 177.5 125.3 L 189.0 113.0" fill="none" stroke="#101319" stroke-width="17" stroke-linecap="round"/><path d="M 177.5 125.3 L 189.0 113.0" fill="none" stroke="#1B4B9C" stroke-width="9" stroke-linecap="round"/><circle cx="189.0" cy="113.0" r="6" fill="#1B4B9C" stroke="#101319" stroke-width="4"/><rect x="72.0" y="140.0" width="56.0" height="68.0" rx="22" fill="#D7263D" stroke="#101319" stroke-width="8"/><ellipse cx="100.0" cy="176.3" rx="5.2" ry="6.4" fill="#FFFFFF"/><circle cx="100.0" cy="165.8" r="3.6" fill="#FFFFFF"/><path d="M 97.0 171.3 Q 91.0 162.3 87.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 162.3 113.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 168.3 86.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 168.3 114.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 174.3 86.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 174.3 114.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 91.0 180.3 87.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 180.3 113.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><clipPath id="point-hood"><ellipse cx="100.0" cy="100.0" rx="54" ry="52"/></clipPath><ellipse cx="100.0" cy="100.0" rx="54" ry="52" fill="#D7263D" stroke="#101319" stroke-width="8"/><g clip-path="url(#point-hood)"><path d="M 100.0 52.2 L 223.6 92.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 193.5 142.5" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 144.5 174.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 86.4 181.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 31.1 162.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -10.2 121.0" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -29.3 65.7" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="18.0" ry="17.6" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="32.0" ry="31.4" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="46.0" ry="45.1" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="60.0" ry="58.8" fill="none" stroke="#101319" stroke-width="3.4"/></g><ellipse cx="84.0" cy="94.0" rx="16.5" ry="21" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(8 84.0 94.0)"/><ellipse cx="126.0" cy="94.0" rx="16.5" ry="21" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(-8 126.0 94.0)"/><circle cx="92.0" cy="91.0" r="4.4" fill="#101319"/><circle cx="134.0" cy="91.0" r="4.4" fill="#101319"/><ellipse cx="100" cy="135.0" rx="7.5" ry="9" fill="#101319"/></g></svg>`,
-  cheer: `<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig"><path d="M 88.0 206.0 L 78.0 250.0 L 74.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 88.0 206.0 L 78.0 250.0 L 74.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 123.0 250.0 L 128.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 123.0 250.0 L 128.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="72.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="131.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 76.0 150.0 L 28.0 94.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 76.0 150.0 L 28.0 94.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28.0" cy="94.0" r="12" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 124.0 150.0 L 172.0 94.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 124.0 150.0 L 172.0 94.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="172.0" cy="94.0" r="12" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><rect x="72.0" y="140.0" width="56.0" height="68.0" rx="22" fill="#D7263D" stroke="#101319" stroke-width="8"/><ellipse cx="100.0" cy="176.3" rx="5.2" ry="6.4" fill="#FFFFFF"/><circle cx="100.0" cy="165.8" r="3.6" fill="#FFFFFF"/><path d="M 97.0 171.3 Q 91.0 162.3 87.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 162.3 113.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 168.3 86.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 168.3 114.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 174.3 86.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 174.3 114.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 91.0 180.3 87.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 180.3 113.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><clipPath id="cheer-hood"><ellipse cx="100.0" cy="100.0" rx="54" ry="52"/></clipPath><ellipse cx="100.0" cy="100.0" rx="54" ry="52" fill="#D7263D" stroke="#101319" stroke-width="8"/><g clip-path="url(#cheer-hood)"><path d="M 100.0 52.2 L 223.6 92.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 193.5 142.5" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 144.5 174.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 86.4 181.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 31.1 162.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -10.2 121.0" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -29.3 65.7" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="18.0" ry="17.6" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="32.0" ry="31.4" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="46.0" ry="45.1" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="60.0" ry="58.8" fill="none" stroke="#101319" stroke-width="3.4"/></g><path d="M 64.0 100.0 Q 79.0 81.0 94.0 100.0" fill="none" stroke="#101319" stroke-width="10" stroke-linecap="round"/><path d="M 106.0 100.0 Q 121.0 81.0 136.0 100.0" fill="none" stroke="#101319" stroke-width="10" stroke-linecap="round"/><path d="M 84 128.0 Q 100 156.0 116 128.0 Z" fill="#101319"/><path d="M 92 136.0 Q 100 143.0 108 136.0" fill="none" stroke="#D7263D" stroke-width="5" stroke-linecap="round"/></g></svg>`,
-  surprise: `<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig"><path d="M 88.0 206.0 L 83.0 250.0 L 82.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 88.0 206.0 L 83.0 250.0 L 82.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 119.0 250.0 L 120.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 119.0 250.0 L 120.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="81.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="122.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 78.0 152.0 L 48.5 157.2 L 35.8 184.4" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 78.0 152.0 L 48.5 157.2 L 35.8 184.4" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35.8" cy="184.4" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 122.0 152.0 L 151.5 157.2 L 164.2 184.4" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 122.0 152.0 L 151.5 157.2 L 164.2 184.4" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="164.2" cy="184.4" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><rect x="72.0" y="140.0" width="56.0" height="68.0" rx="22" fill="#D7263D" stroke="#101319" stroke-width="8"/><ellipse cx="100.0" cy="176.3" rx="5.2" ry="6.4" fill="#FFFFFF"/><circle cx="100.0" cy="165.8" r="3.6" fill="#FFFFFF"/><path d="M 97.0 171.3 Q 91.0 162.3 87.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 162.3 113.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 168.3 86.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 168.3 114.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 174.3 86.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 174.3 114.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 91.0 180.3 87.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 180.3 113.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><clipPath id="surprise-hood"><ellipse cx="100.0" cy="100.0" rx="54" ry="52"/></clipPath><ellipse cx="100.0" cy="100.0" rx="54" ry="52" fill="#D7263D" stroke="#101319" stroke-width="8"/><g clip-path="url(#surprise-hood)"><path d="M 100.0 52.2 L 223.6 92.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 193.5 142.5" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 144.5 174.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 86.4 181.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 31.1 162.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -10.2 121.0" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -29.3 65.7" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="18.0" ry="17.6" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="32.0" ry="31.4" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="46.0" ry="45.1" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="60.0" ry="58.8" fill="none" stroke="#101319" stroke-width="3.4"/></g><ellipse cx="79.0" cy="94.0" rx="19" ry="24" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(5 79.0 94.0)"/><circle cx="79.0" cy="96.0" r="7" fill="#101319"/><ellipse cx="121.0" cy="94.0" rx="19" ry="24" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(-5 121.0 94.0)"/><circle cx="121.0" cy="96.0" r="7" fill="#101319"/><ellipse cx="100" cy="135.0" rx="7.5" ry="9" fill="#101319"/></g></svg>`,
-  crouch: `<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig"><path d="M 86.0 228.0 L 58.0 258.0 L 72.0 278.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 86.0 228.0 L 58.0 258.0 L 72.0 278.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 114.0 228.0 L 142.0 258.0 L 128.0 278.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 114.0 228.0 L 142.0 258.0 L 128.0 278.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="69.0" cy="284.0" rx="14" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="131.0" cy="284.0" rx="14" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 78.0 184.0 L 63.9 210.5 L 41.9 224.3" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 78.0 184.0 L 63.9 210.5 L 41.9 224.3" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41.9" cy="224.3" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 122.0 184.0 L 136.1 210.5 L 158.1 224.3" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 122.0 184.0 L 136.1 210.5 L 158.1 224.3" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="158.1" cy="224.3" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><rect x="72.0" y="176.0" width="56.0" height="60.0" rx="22" fill="#D7263D" stroke="#101319" stroke-width="8"/><ellipse cx="100.0" cy="208.6" rx="5.2" ry="6.4" fill="#FFFFFF"/><circle cx="100.0" cy="198.1" r="3.6" fill="#FFFFFF"/><path d="M 97.0 203.6 Q 91.0 194.6 87.0 188.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 203.6 Q 109.0 194.6 113.0 188.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 203.6 Q 92.0 200.6 86.0 198.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 203.6 Q 108.0 200.6 114.0 198.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 203.6 Q 92.0 206.6 86.0 209.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 203.6 Q 108.0 206.6 114.0 209.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 203.6 Q 91.0 212.6 87.0 217.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 203.6 Q 109.0 212.6 113.0 217.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><clipPath id="crouch-hood"><ellipse cx="100.0" cy="134.0" rx="54" ry="52"/></clipPath><ellipse cx="100.0" cy="134.0" rx="54" ry="52" fill="#D7263D" stroke="#101319" stroke-width="8"/><g clip-path="url(#crouch-hood)"><path d="M 100.0 86.2 L 223.6 126.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 86.2 L 193.5 176.5" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 86.2 L 144.5 208.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 86.2 L 86.4 215.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 86.2 L 31.1 196.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 86.2 L -10.2 155.0" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 86.2 L -29.3 99.7" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="86.2" rx="18.0" ry="17.6" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="86.2" rx="32.0" ry="31.4" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="86.2" rx="46.0" ry="45.1" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="86.2" rx="60.0" ry="58.8" fill="none" stroke="#101319" stroke-width="3.4"/></g><ellipse cx="79.0" cy="130.0" rx="16" ry="19" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(6 79.0 128.0)"/><circle cx="79.0" cy="124.0" r="4.6" fill="#101319"/><ellipse cx="121.0" cy="130.0" rx="16" ry="19" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(-6 121.0 128.0)"/><circle cx="121.0" cy="124.0" r="4.6" fill="#101319"/><path d="M 89 166.0 Q 100 176.0 111 166.0" fill="none" stroke="#101319" stroke-width="5" stroke-linecap="round"/></g></svg>`,
-  walk: `<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig"><path d="M 88.0 206.0 L 78.0 248.0 L 66.0 276.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 88.0 206.0 L 78.0 248.0 L 66.0 276.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 130.0 234.0 L 136.0 258.0" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 112.0 206.0 L 130.0 234.0 L 136.0 258.0" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="62.0" cy="286.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="142.0" cy="264.0" rx="15" ry="8.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 80.0 152.0 L 72.7 193.4 L 60.3 231.4" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 80.0 152.0 L 72.7 193.4 L 60.3 231.4" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60.3" cy="231.4" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><path d="M 120.0 152.0 L 127.3 193.4 L 142.3 230.4" fill="none" stroke="#101319" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 120.0 152.0 L 127.3 193.4 L 142.3 230.4" fill="none" stroke="#1B4B9C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="142.3" cy="230.4" r="10.5" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><rect x="72.0" y="140.0" width="56.0" height="68.0" rx="22" fill="#D7263D" stroke="#101319" stroke-width="8"/><ellipse cx="100.0" cy="176.3" rx="5.2" ry="6.4" fill="#FFFFFF"/><circle cx="100.0" cy="165.8" r="3.6" fill="#FFFFFF"/><path d="M 97.0 171.3 Q 91.0 162.3 87.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 162.3 113.0 156.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 168.3 86.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 168.3 114.0 166.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 92.0 174.3 86.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 108.0 174.3 114.0 177.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 97.0 171.3 Q 91.0 180.3 87.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M 103.0 171.3 Q 109.0 180.3 113.0 185.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><clipPath id="walk-hood"><ellipse cx="100.0" cy="100.0" rx="54" ry="52"/></clipPath><ellipse cx="100.0" cy="100.0" rx="54" ry="52" fill="#D7263D" stroke="#101319" stroke-width="8"/><g clip-path="url(#walk-hood)"><path d="M 100.0 52.2 L 223.6 92.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 193.5 142.5" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 144.5 174.3" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 86.4 181.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L 31.1 162.4" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -10.2 121.0" fill="none" stroke="#101319" stroke-width="3.4"/><path d="M 100.0 52.2 L -29.3 65.7" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="18.0" ry="17.6" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="32.0" ry="31.4" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="46.0" ry="45.1" fill="none" stroke="#101319" stroke-width="3.4"/><ellipse cx="100.0" cy="52.2" rx="60.0" ry="58.8" fill="none" stroke="#101319" stroke-width="3.4"/></g><ellipse cx="79.0" cy="94.0" rx="16.5" ry="21" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(8 79.0 94.0)"/><ellipse cx="121.0" cy="94.0" rx="16.5" ry="21" fill="#FFFFFF" stroke="#101319" stroke-width="7" transform="rotate(-8 121.0 94.0)"/><circle cx="83.0" cy="92.0" r="3.8" fill="#101319"/><circle cx="125.0" cy="92.0" r="3.8" fill="#101319"/><path d="M 91 134.0 L 109 134.0" fill="none" stroke="#101319" stroke-width="5" stroke-linecap="round"/></g></svg>`,
-};
-
-/* 第2幕の小さいクモ（Designer: 120x120 正方） */
-var SPIDER_MARK = `<svg viewBox="0 0 120 120" overflow="visible" aria-hidden="true" focusable="false"><path d="M 60 6 L 60 30" fill="none" stroke="#101319" stroke-width="5" stroke-linecap="round"/><path d="M 38 62 L 24 48 L 12 52" fill="none" stroke="#101319" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M 36 74 L 20 74 L 10 84" fill="none" stroke="#101319" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M 38 86 L 24 96 L 14 106" fill="none" stroke="#101319" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M 84 62 L 96 48 L 108 52" fill="none" stroke="#101319" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M 84 74 L 100 74 L 110 84" fill="none" stroke="#101319" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M 82 86 L 96 96 L 106 106" fill="none" stroke="#101319" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="60" cy="80" rx="30" ry="28" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><circle cx="60" cy="46" r="20" fill="#1B4B9C" stroke="#101319" stroke-width="6"/><ellipse cx="50" cy="44" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="#101319" stroke-width="4.5"/><circle cx="51.5" cy="46" r="4.4" fill="#101319"/><ellipse cx="70" cy="44" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="#101319" stroke-width="4.5"/><circle cx="71.5" cy="46" r="4.4" fill="#101319"/><path d="M 54 58 Q 60 63 66 58" fill="none" stroke="#101319" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="92" r="6" fill="#D7263D"/></svg>`;
-
+var S = { state:'BOOT', t:0, T:0, errors:0, audioErr:0, taps:0, sounds:0, cycle:0 };
+window.addEventListener('error', function(){ S.errors++; });
+window.addEventListener('unhandledrejection', function(){ S.errors++; });
 
 /* ============================================================
-   レイアウト定数（Designer「3幕レイアウト」の px 数値。
-   1024x1366 / 1366x1024 基準 → 実行時に % へ換算する）
-   x = 中心x, y = 接地線（足元）
+   配色
    ============================================================ */
-var REF = {
-  portrait:  { w: 1024, h: 1366 },
-  landscape: { w: 1366, h: 1024 }
+var INK = '#24213B';
+var COL = { hood:'#F0553A', hoodD:'#C63C25', limb:'#6A4FD3', limbD:'#4A35A6',
+            glove:'#FFC83A', skin:'#FFE1C6', cheek:'#FF9AA4' };
+
+/* ============================================================
+   主人公（オリジナルの「クモの子」）: 関節データから組む
+   200x300 空間 / 接地線 y≈292 / ルート <g class="rig">
+   腕・脚 = [肩/股, 肘/膝, 手/足]。6ポーズの関節位置は v1 素材を踏襲
+   ============================================================ */
+var LEG_STAND = [[88,204,86,244,84,280],[112,204,114,244,116,280]];
+var POSES = {
+  stand:   { hd:[100,84], tilt:0,  ty:136, th:70, face:'smile',
+             arms:[[78,150,70,188,66,224],[122,150,130,188,134,224]], legs:LEG_STAND },
+  point:   { hd:[100,84], tilt:-5, ty:136, th:70, face:'look',
+             arms:[[78,150,70,188,64,222],[122,150,152,144,172,116]],
+             legs:[[88,204,85,244,82,280],[112,204,118,244,122,280]] },
+  cheer:   { hd:[100,82], tilt:0,  ty:134, th:70, face:'joy',
+             arms:[[78,146,50,118,34,86],[122,146,150,118,166,86]],
+             legs:[[88,202,80,242,74,280],[112,202,120,242,126,280]] },
+  surprise:{ hd:[100,82], tilt:0,  ty:136, th:70, face:'wow',
+             arms:[[78,150,50,156,36,182],[122,150,150,156,164,182]],
+             legs:[[88,204,84,244,82,280],[112,204,116,244,118,280]] },
+  crouch:  { hd:[100,116], tilt:3, ty:168, th:60, face:'smile',
+             arms:[[78,182,60,206,46,222],[122,182,140,206,154,222]],
+             legs:[[88,224,62,250,72,280],[112,224,138,250,128,280]] },
+  walk:    { hd:[100,84], tilt:2,  ty:136, th:70, face:'smile',
+             arms:[[78,150,66,186,56,218],[122,150,134,186,148,214]],
+             legs:[[88,204,80,244,68,280],[112,204,126,238,136,268]] },
+  wave:    { hd:[100,84], tilt:5,  ty:136, th:70, face:'grin',
+             arms:[[78,150,70,188,66,224],[122,148,150,130,156,94]], legs:LEG_STAND }
 };
 
-var LAYOUT = {
-  portrait: {
-    intro: { h: 642, x: 512, y: 1232 },
-    act1:  { h: 560, spots: [ {x:244,y:624}, {x:802,y:843}, {x:489,y:1169} ] },
-    act2:  { heroH: 642, heroX: 515, heroY: 1232,
-             spider: { x:515, y:474, h:120 } },
-    act3:  { miniH: 301,
-             spots: [ {x:175,y:489}, {x:403,y:371}, {x:629,y:386}, {x:844,y:496}, {x:505,y:627} ],
-             heroH: 579, heroX: 514, heroY: 1293 }
-  },
-  landscape: {
-    intro: { h: 481, x: 683, y: 945 },
-    act1:  { h: 410, spots: [ {x:279,y:515}, {x:990,y:639}, {x:648,y:823} ] },
-    act2:  { heroH: 481, heroX: 686, heroY: 945,
-             spider: { x:686, y:371, h:120 } },
-    act3:  { miniH: 266,
-             spots: [ {x:208,y:412}, {x:482,y:321}, {x:754,y:311}, {x:1020,y:367}, {x:1197,y:507} ],
-             heroH: 451, heroX: 686, heroY: 946 }
+function ln(a,b,c,d,col,w){
+  return '<path d="M'+a+' '+b+' L'+c+' '+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+}
+/* 輪郭 = 太さ+12（片側6 ≒ 胴の8pxと合わせて8px相当の黒縁）、関節に濃い丸を置いて肘・膝を見せる */
+function limbSVG(p, w1, w2){
+  return ln(p[0],p[1],p[2],p[3],INK,w1+12) + ln(p[2],p[3],p[4],p[5],INK,w2+12) +
+         ln(p[0],p[1],p[2],p[3],COL.limb,w1) + ln(p[2],p[3],p[4],p[5],COL.limb,w2) +
+         '<circle cx="'+p[2]+'" cy="'+p[3]+'" r="'+(w2*0.42)+'" fill="'+COL.limbD+'"/>';
+}
+function eyeOpen(x,y,rx,ry,px,py,pr){
+  return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#FFFFFF" stroke="'+INK+'" stroke-width="4.5"/>'+
+         '<circle cx="'+(x+px)+'" cy="'+(y+py)+'" r="'+pr+'" fill="'+INK+'"/>'+
+         '<circle cx="'+(x+px-1.8)+'" cy="'+(y+py-2)+'" r="2.2" fill="#FFFFFF"/>';
+}
+function faceSVG(kind, x, y){
+  var s = '', ex = 15, ey = y + 6;
+  if (kind === 'joy'){
+    s += '<g class="eyes"><path d="M'+(x-ex-10)+' '+(ey+3)+' Q'+(x-ex)+' '+(ey-10)+' '+(x-ex+10)+' '+(ey+3)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/>'+
+         '<path d="M'+(x+ex-10)+' '+(ey+3)+' Q'+(x+ex)+' '+(ey-10)+' '+(x+ex+10)+' '+(ey+3)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/></g>';
+    s += '<path d="M'+(x-14)+' '+(y+25)+' Q'+x+' '+(y+48)+' '+(x+14)+' '+(y+25)+' Z" fill="'+INK+'"/>'+
+         '<path d="M'+(x-7)+' '+(y+36)+' Q'+x+' '+(y+31)+' '+(x+7)+' '+(y+36)+' Q'+x+' '+(y+42)+' '+(x-7)+' '+(y+36)+'Z" fill="#FF7C8A"/>';
+  } else if (kind === 'wow'){
+    s += '<g class="eyes">'+eyeOpen(x-ex-1,ey-1,12.5,15,0,1,5)+eyeOpen(x+ex+1,ey-1,12.5,15,0,1,5)+'</g>';
+    s += '<ellipse cx="'+x+'" cy="'+(y+31)+'" rx="7" ry="9" fill="'+INK+'"/>';
+  } else if (kind === 'look'){
+    s += '<g class="eyes">'+eyeOpen(x-ex,ey,10.5,13,3,-2,5.5)+eyeOpen(x+ex,ey,10.5,13,3,-2,5.5)+'</g>';
+    s += '<ellipse cx="'+(x+2)+'" cy="'+(y+30)+'" rx="6" ry="7" fill="'+INK+'"/>';
+  } else if (kind === 'grin'){
+    s += '<g class="eyes">'+eyeOpen(x-ex,ey,10.5,13,1,2.5,5.5)+eyeOpen(x+ex,ey,10.5,13,1,2.5,5.5)+'</g>';
+    s += '<path d="M'+(x-12)+' '+(y+26)+' Q'+x+' '+(y+42)+' '+(x+12)+' '+(y+26)+' Z" fill="'+INK+'"/>';
+  } else {
+    s += '<g class="eyes">'+eyeOpen(x-ex,ey,10.5,13,1,2.5,5.5)+eyeOpen(x+ex,ey,10.5,13,1,2.5,5.5)+'</g>';
+    s += '<path d="M'+(x-9)+' '+(y+29)+' Q'+x+' '+(y+37)+' '+(x+9)+' '+(y+29)+'" fill="none" stroke="'+INK+'" stroke-width="4.5" stroke-linecap="round"/>';
   }
+  return s;
+}
+function heroSVG(name){
+  var P = POSES[name], hx = P.hd[0], hy = P.hd[1], ty = P.ty, th = P.th, i, A, Lg;
+  var s = '<svg viewBox="0 0 200 300" overflow="visible" aria-hidden="true" focusable="false"><g class="rig">';
+  for (i = 0; i < 2; i++) s += limbSVG(P.legs[i], 17, 15);
+  for (i = 0; i < 2; i++){
+    Lg = P.legs[i];
+    s += '<ellipse cx="'+(Lg[4]+(i?3:-3))+'" cy="'+(Lg[5]+6)+'" rx="16" ry="9" fill="'+COL.hood+'" stroke="'+INK+'" stroke-width="6"/>';
+  }
+  s += '<rect x="72" y="'+ty+'" width="56" height="'+th+'" rx="24" fill="'+COL.hood+'"/>';
+  s += '<path d="M72 '+(ty+th-20)+' H128 V'+(ty+th-24)+' Q128 '+(ty+th)+' 104 '+(ty+th)+' H96 Q72 '+(ty+th)+' 72 '+(ty+th-24)+'Z" fill="'+COL.limb+'"/>';
+  s += '<rect x="72" y="'+ty+'" width="56" height="'+th+'" rx="24" fill="none" stroke="'+INK+'" stroke-width="8"/>';
+  s += '<circle cx="100" cy="'+(ty+27)+'" r="13" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="4.5"/>';
+  s += '<path d="M100 '+(ty+19)+' L102.6 '+(ty+24.6)+' L108.6 '+(ty+25.2)+' L104 '+(ty+29)+' L105.4 '+(ty+35)+' L100 '+(ty+31.8)+' L94.6 '+(ty+35)+' L96 '+(ty+29)+' L91.4 '+(ty+25.2)+' L97.4 '+(ty+24.6)+'Z" fill="#FFFFFF"/>';
+  for (i = 0; i < 2; i++) s += limbSVG(P.arms[i], 16, 14);
+  for (i = 0; i < 2; i++){
+    A = P.arms[i];
+    s += '<circle cx="'+A[0]+'" cy="'+A[1]+'" r="13" fill="'+COL.hood+'" stroke="'+INK+'" stroke-width="5"/>';
+    s += '<circle cx="'+A[4]+'" cy="'+A[5]+'" r="12.5" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="5.5"/>';
+    s += '<circle cx="'+(A[4]-3)+'" cy="'+(A[5]-4)+'" r="3.4" fill="#FFF3C4"/>';
+  }
+  s += '<g transform="rotate('+P.tilt+' '+hx+' '+(hy+50)+')">';
+  s += '<g><path d="M'+(hx-30)+' '+(hy-46)+' Q'+(hx-40)+' '+(hy-62)+' '+(hx-46)+' '+(hy-76)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/>'+
+       '<circle cx="'+(hx-46)+'" cy="'+(hy-80)+'" r="9.5" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="5"/></g>';
+  s += '<g><path d="M'+(hx+30)+' '+(hy-46)+' Q'+(hx+40)+' '+(hy-62)+' '+(hx+46)+' '+(hy-76)+'" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round"/>'+
+       '<circle cx="'+(hx+46)+'" cy="'+(hy-80)+'" r="9.5" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="5"/></g>';
+  s += '<circle cx="'+hx+'" cy="'+hy+'" r="58" fill="'+COL.hood+'" stroke="'+INK+'" stroke-width="8"/>';
+  s += '<ellipse cx="'+(hx-24)+'" cy="'+(hy-30)+'" rx="17" ry="9" fill="#FFFFFF" opacity=".32" transform="rotate(-32 '+(hx-24)+' '+(hy-30)+')"/>';
+  s += '<ellipse cx="'+hx+'" cy="'+(hy+12)+'" rx="41" ry="34" fill="'+COL.skin+'" stroke="'+INK+'" stroke-width="5.5"/>';
+  s += '<ellipse cx="'+(hx-27)+'" cy="'+(hy+23)+'" rx="7" ry="4.5" fill="'+COL.cheek+'" opacity=".75"/>';
+  s += '<ellipse cx="'+(hx+27)+'" cy="'+(hy+23)+'" rx="7" ry="4.5" fill="'+COL.cheek+'" opacity=".75"/>';
+  s += faceSVG(P.face, hx, hy);
+  s += '</g></g></svg>';
+  return s;
+}
+var SPRITES = {};
+for (var pk in POSES) SPRITES[pk] = heroSVG(pk);
+
+var SPIDER = '<svg viewBox="0 0 120 120" overflow="visible" aria-hidden="true" focusable="false"><g class="rig">'+
+  ['M38 62 L24 48 L12 52','M36 74 L20 74 L10 84','M38 86 L24 96 L14 106','M84 62 L96 48 L108 52','M84 74 L100 74 L110 84','M82 86 L96 96 L106 106']
+   .map(function(d){ return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('')+
+  '<ellipse cx="60" cy="80" rx="30" ry="28" fill="'+COL.limb+'" stroke="'+INK+'" stroke-width="6"/>'+
+  '<circle cx="60" cy="46" r="21" fill="'+COL.limb+'" stroke="'+INK+'" stroke-width="6"/>'+
+  '<g class="eyes"><ellipse cx="50" cy="44" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="'+INK+'" stroke-width="4.5"/><circle cx="51.5" cy="46" r="4.4" fill="'+INK+'"/>'+
+  '<ellipse cx="70" cy="44" rx="9.5" ry="11.5" fill="#FFFFFF" stroke="'+INK+'" stroke-width="4.5"/><circle cx="71.5" cy="46" r="4.4" fill="'+INK+'"/></g>'+
+  '<path d="M54 58 Q60 63 66 58" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/>'+
+  '<circle cx="60" cy="90" r="7" fill="'+COL.glove+'" stroke="'+INK+'" stroke-width="3"/></g></svg>';
+
+function handPt(name){ var A = (POSES[name] || POSES.stand).arms[1]; return [A[4], A[5]]; }
+
+/* ============================================================
+   背景（場）: 空・太陽・光・雲・遠景の街・丘・木・花・前景
+   viewBox 1600x1200 / xMidYMax slice → 縦横どちらでも全面を覆う
+   ============================================================ */
+var SWAY = [];
+function rng(seed){ var s = seed; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function f0(v){ return (+v).toFixed(0); }
+
+function farSVG(){
+  var r = rng(7), s = '<svg viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">', x = -20, w, h, y;
+  while (x < 1620){
+    w = 70 + r() * 90; h = 150 + r() * 200;
+    s += '<rect x="'+f0(x)+'" y="'+f0(730 - h)+'" width="'+f0(w)+'" height="'+f0(h + 20)+'" rx="6" fill="#CFE0F4"/>';
+    x += w * 0.8;
+  }
+  x = -10;
+  while (x < 1620){
+    w = 60 + r() * 80; h = 80 + r() * 150; y = 740 - h;
+    s += '<rect x="'+f0(x)+'" y="'+f0(y)+'" width="'+f0(w)+'" height="'+f0(h + 20)+'" rx="5" fill="#B3CBEA"/>';
+    if (r() < 0.35) s += '<rect x="'+f0(x + w / 2 - 3)+'" y="'+f0(y - 34)+'" width="6" height="36" rx="3" fill="#B3CBEA"/>';
+    if (r() < 0.5){
+      for (var wy = y + 18; wy < 700; wy += 30)
+        for (var wx = x + 12; wx < x + w - 16; wx += 22)
+          if (r() < 0.55) s += '<rect x="'+f0(wx)+'" y="'+f0(wy)+'" width="9" height="12" rx="2" fill="#D9E7F7"/>';
+    }
+    x += w + 6 + r() * 30;
+  }
+  return s + '</svg>';
+}
+function tree(x, y, k, delay){
+  var s = '<g>';
+  s += '<path d="M'+(x-10*k)+' '+y+' Q'+(x-6*k)+' '+(y-90*k)+' '+(x-4*k)+' '+(y-150*k)+' L'+(x+6*k)+' '+(y-150*k)+' Q'+(x+8*k)+' '+(y-90*k)+' '+(x+12*k)+' '+y+'Z" fill="#9C6B46" stroke="#6E4A2F" stroke-width="'+(4*k)+'"/>';
+  var blobs = [[-55,-170,62,'#4FA85A'],[55,-175,60,'#4FA85A'],[0,-215,78,'#5DBA64'],[-40,-140,52,'#5DBA64'],[42,-138,54,'#5DBA64'],[0,-160,60,'#68C46C']];
+  for (var i = 0; i < blobs.length; i++){
+    var b = blobs[i];
+    s += '<circle cx="'+(x + b[0]*k)+'" cy="'+(y + b[1]*k)+'" r="'+(b[2]*k)+'" fill="'+b[3]+'" stroke="#3B8B47" stroke-width="'+(4*k)+'"/>';
+  }
+  s += '<circle cx="'+(x-22*k)+'" cy="'+(y-238*k)+'" r="'+(20*k)+'" fill="#86D683" opacity=".8"/>';
+  s += '<circle cx="'+(x+30*k)+'" cy="'+(y-190*k)+'" r="'+(13*k)+'" fill="#86D683" opacity=".7"/>';
+  return s + '</g>';
+}
+function flower(x, y, k, petal, delay){
+  var s = '<g>';
+  s += '<path d="M'+x+' '+y+' Q'+(x-4*k)+' '+(y-20*k)+' '+x+' '+(y-38*k)+'" fill="none" stroke="#3E9446" stroke-width="'+(4*k)+'" stroke-linecap="round"/>';
+  s += '<ellipse cx="'+(x+8*k)+'" cy="'+(y-16*k)+'" rx="'+(8*k)+'" ry="'+(4*k)+'" fill="#4FA857" transform="rotate(-30 '+(x+8*k)+' '+(y-16*k)+')"/>';
+  var cy = y - 42 * k;
+  for (var i = 0; i < 5; i++){
+    var a = i / 5 * Math.PI * 2 - Math.PI / 2;
+    s += '<circle cx="'+(x + Math.cos(a)*9*k).toFixed(1)+'" cy="'+(cy + Math.sin(a)*9*k).toFixed(1)+'" r="'+(7.5*k)+'" fill="'+petal+'"/>';
+  }
+  s += '<circle cx="'+x+'" cy="'+cy+'" r="'+(6*k)+'" fill="#FFB12E"/>';
+  return s + '</g>';
+}
+function tuft(x, y, k, col, delay){
+  x = +x; y = +y; k = +k;
+  return '<path d="M'+(x-10*k)+' '+y+' Q'+(x-14*k)+' '+(y-20*k)+' '+(x-20*k)+' '+(y-30*k)+' Q'+(x-6*k)+' '+(y-18*k)+' '+(x-2*k)+' '+y+
+    ' Q'+x+' '+(y-26*k)+' '+(x+2*k)+' '+(y-40*k)+' Q'+(x+8*k)+' '+(y-22*k)+' '+(x+6*k)+' '+y+
+    ' Q'+(x+12*k)+' '+(y-18*k)+' '+(x+22*k)+' '+(y-28*k)+' Q'+(x+16*k)+' '+(y-12*k)+' '+(x+12*k)+' '+y+'Z" fill="'+col+'"/>';
+}
+function midSVG(){
+  var s = '<svg viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">', i;
+  s += '<path d="M0 700 C220 640 470 650 700 700 C930 748 1180 655 1600 690 V1200 H0Z" fill="#9EDC88"/>';
+  s += '<path d="M0 700 C220 640 470 650 700 700 C930 748 1180 655 1600 690" fill="none" stroke="#BDEBA4" stroke-width="7"/>';
+  [[150,712,0.8],[1460,700,0.82],[430,708,1.05],[1175,694,1.0]].forEach(function(t, n){
+    SWAY.push({ layer:1, x:t[0]-125*t[2], y:t[1]-300*t[2], w:250*t[2], h:304*t[2], c:tree(t[0], t[1], t[2]), cls:'swt', d:-n*1.4 });
+  });
+  /* 街灯とベンチ（公園の手がかり） */
+  s += '<rect x="606" y="640" width="11" height="160" rx="5" fill="#5D6C93"/><path d="M590 646 Q611 618 632 646Z" fill="#5D6C93"/><circle cx="611" cy="652" r="10" fill="#FFF3B5"/>';
+  s += '<rect x="1290" y="760" width="110" height="12" rx="5" fill="#B5784A"/><rect x="1290" y="740" width="110" height="10" rx="5" fill="#C98A58"/><rect x="1298" y="770" width="8" height="26" fill="#5D6C93"/><rect x="1384" y="770" width="8" height="26" fill="#5D6C93"/>';
+  s += '<path d="M0 800 C300 762 650 792 900 802 C1150 812 1400 772 1600 790 V1200 H0Z" fill="#84D172"/>';
+  s += '<path d="M700 1200 C720 1060 880 990 820 900 C780 840 850 806 905 800 L955 802 C905 818 860 846 890 900 C960 1000 860 1080 920 1200Z" fill="#F4E3B4"/>';
+  s += '<path d="M0 990 C400 952 1200 972 1600 948 V1200 H0Z" fill="#74C764" opacity=".55"/>';
+  var bs = [[300,792,0.7],[1330,800,0.75],[1000,806,0.55]];
+  for (i = 0; i < bs.length; i++){
+    var b = bs[i], k = b[2];
+    s += '<ellipse cx="'+b[0]+'" cy="'+(b[1]+4)+'" rx="'+(90*k)+'" ry="'+(12*k)+'" fill="#3E7E3F" opacity=".3"/>';
+    s += '<circle cx="'+(b[0]-40*k)+'" cy="'+(b[1]-28*k)+'" r="'+(42*k)+'" fill="#55AE5A" stroke="#3C8C46" stroke-width="'+(4*k)+'"/>';
+    s += '<circle cx="'+(b[0]+40*k)+'" cy="'+(b[1]-30*k)+'" r="'+(44*k)+'" fill="#55AE5A" stroke="#3C8C46" stroke-width="'+(4*k)+'"/>';
+    s += '<circle cx="'+b[0]+'" cy="'+(b[1]-50*k)+'" r="'+(52*k)+'" fill="#62BC64" stroke="#3C8C46" stroke-width="'+(4*k)+'"/>';
+  }
+  var petals = ['#FF8DBA','#FFFFFF','#FFD54A','#C9A2FF'];
+  var fl = [[380,880,.8],[425,902,.85],[470,872,.75],[1120,878,.8],[1180,900,.85],[1232,870,.75],
+            [200,950,1],[260,968,.9],[1400,958,1],[1452,975,.9],[90,1060,1.2],[1510,1058,1.2],
+            [540,1110,1.1],[1060,1112,1.1],[330,1150,1.25],[1270,1150,1.25]];
+  for (i = 0; i < fl.length; i++){
+    var fk = fl[i][2];
+    SWAY.push({ layer:1, x:fl[i][0]-20*fk, y:fl[i][1]-56*fk, w:40*fk, h:58*fk, c:flower(fl[i][0], fl[i][1], fk, petals[i % 4]), cls:'sw', d:-(i * 0.37) });
+  }
+  /* 草: 横 8 列 × 縦 2 段のまとまりごとに1枚の層（まとまり単位で揺らす） */
+  var r = rng(11), groups = {};
+  for (i = 0; i < 46; i++){
+    var tx = r() * 1600, ty2 = 820 + r() * 360, col = r() < 0.5 ? '#5DB057' : '#6CBE5F'; r();
+    if (tx > 700 && tx < 960 && ty2 > 900) continue;
+    var key = Math.floor(tx / 200) + '_' + (ty2 < 1000 ? 0 : 1);
+    (groups[key] = groups[key] || []).push(tuft(f0(tx), f0(ty2), (0.6 + (ty2 - 820) / 360 * 0.9).toFixed(2), col));
+  }
+  Object.keys(groups).forEach(function(key, n){
+    var gx = +key.split('_')[0] * 200, row = +key.split('_')[1];
+    SWAY.push({ layer:1, x:gx - 40, y:row ? 960 : 770, w:280, h:row ? 240 : 240, c:groups[key].join(''), cls:'sw', d:-n * 0.43 });
+  });
+  return s + '</svg>';
+}
+function foreSVG(){
+  var s = '<svg viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">', i;
+  s += '<path d="M0 1168 C200 1150 420 1176 640 1160 C860 1146 1080 1178 1300 1158 C1430 1148 1530 1160 1600 1156 V1200 H0Z" fill="#317338"/>';
+  var spots = [[380,1186,1.1],[1220,1186,1.1],[40,1190,1.5],[1560,1190,1.5]];
+  for (i = 0; i < spots.length; i++){
+    var x = spots[i][0], y = spots[i][1], k = spots[i][2];
+    var g = '';
+    g += '<path d="M'+(x-70*k)+' '+y+' C'+(x-80*k)+' '+(y-60*k)+' '+(x-30*k)+' '+(y-70*k)+' '+(x-20*k)+' '+(y-20*k)+'Z" fill="#2F7A39"/>';
+    g += '<path d="M'+(x-30*k)+' '+y+' C'+(x-40*k)+' '+(y-100*k)+' '+(x+20*k)+' '+(y-110*k)+' '+(x+18*k)+' '+(y-10*k)+'Z" fill="#358240"/>';
+    g += '<path d="M'+(x+10*k)+' '+y+' C'+(x+20*k)+' '+(y-80*k)+' '+(x+80*k)+' '+(y-70*k)+' '+(x+60*k)+' '+y+'Z" fill="#2F7A39"/>';
+    SWAY.push({ layer:2, x:x-90*k, y:y-115*k, w:180*k, h:120*k, c:g, cls:'swt', d:-i*1.3 });
+  }
+  var r = rng(23), fg = {};
+  for (i = 0; i < 34; i++){
+    var fx = r() * 1600, fyy = 1176 + r() * 20, fk = 1.2 + r() * 0.8, fc = r() < 0.5 ? '#2E7637' : '#3A8642';
+    var key = Math.floor(fx / 270);
+    (fg[key] = fg[key] || []).push(tuft(f0(fx), f0(fyy), fk.toFixed(2), fc));
+  }
+  Object.keys(fg).forEach(function(key, n){
+    SWAY.push({ layer:2, x:+key * 270 - 60, y:1100, w:390, h:100, c:fg[key].join(''), cls:'sw', d:-n * 0.6 });
+  });
+  return s + '</svg>';
+}
+var SUN = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFF0A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFF0A8" stop-opacity="0"/></radialGradient></defs>'+
+  '<circle cx="100" cy="100" r="100" fill="url(#sunG)"/><circle cx="100" cy="100" r="42" fill="#FFD84A" stroke="#FFC21C" stroke-width="5"/><circle cx="88" cy="86" r="12" fill="#FFF0A0" opacity=".8"/></svg>';
+var RAYS = '<svg viewBox="0 0 200 200" aria-hidden="true">'+
+  (function(){ var s = ''; for (var i = 0; i < 12; i++) s += '<path d="M96 22 Q100 10 104 22 L102 44 L98 44Z" fill="#FFE47A" transform="rotate('+(i*30)+' 100 100)"/>'; return s; })()+'</svg>';
+var BEAMS = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bmG" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBE0" stop-opacity=".9"/><stop offset="1" stop-color="#FFFBE0" stop-opacity="0"/></linearGradient></defs>'+
+  '<path d="M84 8 L30 100 L44 100Z" fill="url(#bmG)"/><path d="M84 8 L58 100 L68 100Z" fill="url(#bmG)"/><path d="M84 8 L0 74 L0 88Z" fill="url(#bmG)"/></svg>';
+var CLOUD = '<svg viewBox="0 0 220 110" aria-hidden="true"><ellipse cx="110" cy="96" rx="96" ry="10" fill="#DDEBFA" opacity=".7"/>'+
+  '<path d="M30 92 Q8 92 12 72 Q16 54 40 58 Q42 30 72 32 Q86 8 116 16 Q142 4 158 30 Q190 26 192 54 Q214 58 208 78 Q204 94 182 92Z" fill="#FFFFFF"/>'+
+  '<path d="M40 86 Q90 96 180 86" fill="none" stroke="#E6F0FB" stroke-width="6" stroke-linecap="round"/></svg>';
+
+/* 幕1の茂み: 葉形4枚 + 手前の葉の塊 + 下の影（黄色い半円は廃止） */
+function leaf(bx, by, len, wid, ang, col, colD){
+  var p = 'M0 0 C'+wid+' '+(-len*0.25)+' '+(wid*0.9)+' '+(-len*0.75)+' 0 '+(-len)+' C'+(-wid*0.9)+' '+(-len*0.75)+' '+(-wid)+' '+(-len*0.25)+' 0 0Z';
+  return '<g transform="translate('+bx+' '+by+') rotate('+ang+')"><path d="'+p+'" fill="'+col+'" stroke="#2F6F38" stroke-width="5" stroke-linejoin="round"/>'+
+         '<path d="M0 -6 Q3 '+(-len*0.5)+' 0 '+(-len*0.86)+'" fill="none" stroke="'+colD+'" stroke-width="4" stroke-linecap="round"/></g>';
+}
+var BUSH = '<svg viewBox="0 0 200 140" overflow="visible" aria-hidden="true" focusable="false">'+
+  '<ellipse cx="100" cy="134" rx="98" ry="11" fill="#1F4F27" opacity=".28"/>'+
+  leaf(70,136,118,46,-52,'#4FA35A','#3D8C49')+leaf(130,136,118,46,52,'#4FA35A','#3D8C49')+
+  leaf(88,136,138,50,-16,'#5FBA63','#4AA152')+leaf(112,136,138,50,16,'#5FBA63','#4AA152')+
+  '<path d="M18 136 Q20 104 52 104 Q66 84 100 90 Q134 84 148 104 Q180 104 182 136Z" fill="#3E9149" stroke="#2F6F38" stroke-width="5" stroke-linejoin="round"/>'+
+  '<circle cx="72" cy="112" r="5" fill="#FF8DBA"/><circle cx="132" cy="114" r="5" fill="#FFFFFF"/><circle cx="102" cy="104" r="4.5" fill="#FFD54A"/></svg>';
+
+/* ============================================================
+   レイアウト（正典「3幕レイアウト」の基準座標。幕1は茂みを芝生に置くため y を下げた）
+   ============================================================ */
+var LAY = {
+  p: { W:1024, H:1366,
+       intro:{ x:512, y:1232, h:642 },
+       act1:[ {x:250,y:930,h:470}, {x:780,y:1060,h:500}, {x:500,y:1262,h:540} ],
+       act2:{ hero:{x:515,y:1232,h:642}, spider:{x:420,y:560,h:130} },
+       act3:{ hero:{x:514,y:1293,h:579}, mh:301,
+              minis:[ {x:175,y:489}, {x:403,y:371}, {x:629,y:386}, {x:844,y:496}, {x:505,y:640} ] },
+       waver:{ x:170, y:1290, h:250 } },
+  l: { W:1366, H:1024,
+       intro:{ x:683, y:944, h:481 },
+       act1:[ {x:290,y:740,h:350}, {x:1070,y:812,h:380}, {x:680,y:944,h:400} ],
+       act2:{ hero:{x:686,y:944,h:481}, spider:{x:560,y:390,h:120} },
+       act3:{ hero:{x:686,y:944,h:451}, mh:266,
+              minis:[ {x:208,y:412}, {x:482,y:321}, {x:754,y:311}, {x:1020,y:367}, {x:1197,y:507} ] },
+       waver:{ x:1210, y:944, h:220 } }
 };
 
-var ART_W = 2 / 3;      /* 200 x 300 */
-var BUSH_W = 0.617;     /* 茂み幅 = 0.617 * スプライト高（図の実測値） */
-var BUSH_H = 0.685;     /* 茂み高 = 0.685 * 茂み幅（同） */
-
-/* 手（グローブ中心）の素材座標 200x300 */
-var HAND = {
-  stand:    [132.2, 239.1],
-  point:    [177.5, 125.3],
-  cheer:    [172.0, 94.0],
-  surprise: [164.2, 184.4],
-  crouch:   [158.1, 224.3],
-  walk:     [142.3, 230.4]
-};
-
-/* 茂み: 半円ドーム。緑は使わず黄 #FFC93C ＋黒縁 #101319（Designer 許可の代替案） */
-var BODY_BUSH = '<svg viewBox="0 0 100 68.5" preserveAspectRatio="none"><path d="M2 68 A48 66 0 0 1 98 68" fill="#FFC93C" stroke="#101319" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-
-var PALETTES = [
-  'linear-gradient(168deg,#FFF6DF 0%,#FFF0C9 42%,#DFF1FF 100%)',
-  'linear-gradient(168deg,#EAF6FF 0%,#FFF7E0 55%,#FFE9CF 100%)',
-  'linear-gradient(168deg,#FFF3D6 0%,#E8F4FF 60%,#D6EBFF 100%)'
-];
-
-var S = {
-  state: 'INTRO',
-  t: 0, now: 0, dt: 0,
-  errors: 0, taps: 0, soundN: 0, rippleN: 0, audioErr: 0,
-  sync: 0, lastSync: null,
-  palette: 0, cycle: 0
-};
-
-var scene = document.getElementById('scene');
-var fxEl  = document.getElementById('fx');
-var bushEl = document.getElementById('bushes');
-var threadEl = document.getElementById('thread');
-var probe = document.getElementById('probe');
-var skies = [document.getElementById('sky0'), document.getElementById('sky1')];
-
-var actors = [];
-var stateLog = [];
-var HERO = null, CRIT = null;
-var peeks = [], smalls = [], bushes = [];
-
-/* ---------- 画面寸法 / セーフエリア ---------- */
-var FW = 1, FH = 1;
-var SAFE = { l: 40, r: 40, t: 40, b: 40 };
-var SEED = 0;          /* マルチタッチ識別用の一意 id 連番 */
-
-function measure(){
-  FW = Math.max(1, window.innerWidth);
-  FH = Math.max(1, window.innerHeight);
-  var cs = getComputedStyle(probe);
-  var l = parseFloat(cs.paddingLeft) || 40;
-  var t = parseFloat(cs.paddingTop) || 40;
-  var r = parseFloat(cs.paddingRight) || 40;
-  var b = parseFloat(cs.paddingBottom) || 40;
-  SAFE = { l: l, r: FW - r, t: t, b: FH - b };
+/* ============================================================
+   DOM 準備（ここで全部作る。以降、毎フレームの DOM 追加はしない）
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+var rootEl = $('root'), probe = $('probe'), ropesEl = $('ropes'), actorsEl = $('actors'), fxEl = $('fx');
+var skies = [$('sky0'), $('sky1'), $('sky2')];
+var layers = [$('far'), $('mid'), $('fore')];
+var beamsEl = $('beams'), sunEl = $('sun');
+layers[0].innerHTML = farSVG(); layers[1].innerHTML = midSVG(); layers[2].innerHTML = foreSVG();
+sunEl.innerHTML = SUN + '<div id="rays">' + RAYS + '</div>'; beamsEl.innerHTML = BEAMS;
+/* 揺れる草・花・木: 小さな層ごとに CSS アニメ（合成のみ・再描画なし） */
+SWAY.forEach(function(it){
+  var el = document.createElement('div'); el.className = 'sway ' + it.cls;
+  el.style.animationDelay = it.d.toFixed(2) + 's';
+  el.innerHTML = '<svg viewBox="' + it.x.toFixed(1) + ' ' + it.y.toFixed(1) + ' ' + it.w.toFixed(1) + ' ' + it.h.toFixed(1) + '" overflow="visible" aria-hidden="true">' + it.c + '</svg>';
+  layers[it.layer].appendChild(el); it.el = el;
+});
+function placeSway(){
+  /* .L の箱は画面より左右32px・上下24px大きい。xMidYMax slice と同じ写像で置く */
+  var W = FW + 64, H = FH + 48, s = Math.max(W / 1600, H / 1200), ox = (W - 1600 * s) / 2, oy = H - 1200 * s;
+  for (var i = 0; i < SWAY.length; i++){
+    var it = SWAY[i], st = it.el.style;
+    st.left = (ox + it.x * s).toFixed(1) + 'px'; st.top = (oy + it.y * s).toFixed(1) + 'px';
+    st.width = (it.w * s).toFixed(1) + 'px'; st.height = (it.h * s).toFixed(1) + 'px';
+  }
 }
 
-function isLandscape(){ return FW > FH; }
-function refBox(){ return isLandscape() ? REF.landscape : REF.portrait; }
-function lay(){ return isLandscape() ? LAYOUT.landscape : LAYOUT.portrait; }
-function kx(){ return FW / refBox().w; }
-function ky(){ return FH / refBox().h; }
+var clouds = [];
+(function(){
+  var spec = [[0.08, 0.30, 14, 0.15], [0.17, 0.22, 9, 0.55], [0.27, 0.18, 18, 0.85]];
+  for (var i = 0; i < spec.length; i++){
+    var el = document.createElement('div'); el.className = 'cloud'; el.innerHTML = CLOUD;
+    $('clouds').appendChild(el);
+    clouds.push({ el:el, y:spec[i][0], w:spec[i][1], v:spec[i][2], x0:spec[i][3] });
+  }
+})();
+function mkRope(parent){ var r = document.createElement('div'); r.className = 'rope'; parent.appendChild(r); return r; }
+
+var APOOL = [], BPOOL = [], STARS = [], RINGS = [], SHOTS = [], POLLEN = [];
+(function(){
+  var i, el;
+  for (i = 0; i < 12; i++){
+    el = document.createElement('div'); el.className = 'actor';
+    var sh = document.createElement('div'); sh.className = 'sh';
+    var bd = document.createElement('div'); bd.className = 'bd';
+    el.appendChild(sh); el.appendChild(bd); actorsEl.appendChild(el);
+    APOOL.push({ el:el, sh:sh, bd:bd, rope:mkRope(ropesEl), live:false, pose:'' });
+  }
+  for (i = 0; i < 3; i++){
+    el = document.createElement('div'); el.className = 'bush'; el.innerHTML = BUSH; actorsEl.appendChild(el);
+    BPOOL.push({ el:el, live:false });
+  }
+  var cols = ['#FFC93C', '#FFFFFF', '#FF8FB8', '#8FE0FF', '#FFE27A', '#B8F28A'];
+  for (i = 0; i < 120; i++){
+    el = document.createElement('div'); el.className = 'star'; el.style.background = cols[i % cols.length];
+    fxEl.appendChild(el); STARS.push({ el:el, on:false });
+  }
+  for (i = 0; i < 16; i++){ el = document.createElement('div'); el.className = 'ring'; fxEl.appendChild(el); RINGS.push({ el:el, on:false }); }
+  for (i = 0; i < 10; i++) SHOTS.push({ el:mkRope(fxEl), on:false });
+  for (i = 0; i < 3; i++){
+    el = document.createElement('div'); el.className = 'pollen'; fxEl.appendChild(el);
+    POLLEN.push({ el:el, ph:i * 2.1, sp:18 + i * 7, y:0.40 + i * 0.08, x0:i * 0.33 });
+  }
+})();
+var starIx = 0, ringIx = 0, shotIx = 0;
+
+/* ============================================================
+   寸法
+   ============================================================ */
+var FW = 1, FH = 1, SAFE = { l:40, r:40, t:40, b:40 };
+function measure(){
+  FW = Math.max(1, rootEl.clientWidth || window.innerWidth);
+  FH = Math.max(1, rootEl.clientHeight || window.innerHeight);
+  var cs = getComputedStyle(probe);
+  SAFE = { l:parseFloat(cs.paddingLeft) || 40, t:parseFloat(cs.paddingTop) || 40,
+           r:FW - (parseFloat(cs.paddingRight) || 40), b:FH - (parseFloat(cs.paddingBottom) || 40) };
+}
+function L(){ return FW > FH ? LAY.l : LAY.p; }
+function kx(){ return FW / L().W; }
+function ky(){ return FH / L().H; }
 function kz(){ return Math.min(kx(), ky()); }
 
-/* ---------- 俳優 ---------- */
-function artHTML(name){
-  var s = SPRITES[name] || SPRITES.stand;
-  var n = ++SEED;
-  return s.replace(/id="([\w-]+)"/g, 'id="$1-' + n + '"')
-          .replace(/url\(#([\w-]+)\)/g, 'url(#$1-' + n + ')');
-}
+/* ============================================================
+   俳優（プール）
+   ============================================================ */
+var actors = [], bushes = [];
+var HERO = null, SPI = null, WAVER = null;
 
-function place(rec){
-  var h = rec.hRef * kz();
-  var w = h * (rec.aspect || ART_W);
-  var cx = rec.cxRef * kx();
-  var fy = rec.fyRef * ky();
-  /* セーフエリア内に収める */
-  var lo = Math.max(SAFE.l + w / 2, w / 2 + 1);
-  var hi = Math.max(lo, SAFE.r - w / 2);
-  cx = Math.min(Math.max(cx, lo), hi);
-  var fyMax = Math.max(h + SAFE.t, SAFE.b);
-  fy = Math.min(Math.max(fy, SAFE.t + h), fyMax);
-  rec.w = w; rec.h = h; rec.cx = cx; rec.fy = fy;
-  rec.el.style.width = w + 'px';
-  rec.el.style.height = h + 'px';
-  rec.el.style.left = cx + 'px';
-  rec.el.style.top = fy + 'px';
+function spawn(kind, pose, slot, opt){
+  opt = opt || {};
+  var a = null, i;
+  for (i = 0; i < APOOL.length; i++){ if (!APOOL[i].live){ a = APOOL[i]; break; } }
+  if (!a){ a = actors[0]; release(a); }
+  a.live = true; a.kind = kind; a.slot = slot; a.aspect = opt.aspect || (2 / 3);
+  a.hit = false; a.leaving = false; a.exitT = 0; a.popT = 0; a.hopT = -1; a.hopH = 0; a.hopDur = 420;
+  a.ss = 1; a.sv = 0; a.phase = Math.random() * 6.28; a.claim = -1; a.claimAt = 0;
+  a.blinkAt = S.T + 1200 + Math.random() * 2500; a.blinkEnd = 0;
+  a.t0 = S.T + (opt.delay || 0); a.th0 = opt.th0 === undefined ? 1.35 : opt.th0; a.hang = !!opt.hang;
+  a.landed = false; a.poseBack = 0; a.basePose = pose; a.dx = 0; a.dy = 0; a.auto = 0; a.vx = 0;
+  a.free = false; a.bush = null; a.pose = '';
+  if (kind === 'spider'){ a.bd.innerHTML = SPIDER; a.pose = 'spider'; a.eyes = a.bd.querySelector('.eyes'); }
+  else setPose(a, pose);
+  a.el.style.display = 'block';
+  a.bd.style.opacity = '0'; a.sh.style.opacity = '0';
+  actors.push(a);
+  place(a);
+  return a;
 }
-
-function placePx(rec){
-  rec.el.style.left = rec.cx + 'px';
-  rec.el.style.top = rec.fy + 'px';
+function release(a){
+  a.live = false; a.el.style.display = 'none'; a.rope.style.opacity = '0';
+  var i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1);
+  if (a === HERO) HERO = null; if (a === SPI) SPI = null; if (a === WAVER) WAVER = null;
 }
-
-function placeAll(){
-  for (var i = 0; i < actors.length; i++) place(actors[i]);
-  for (var j = 0; j < bushes.length; j++) placeBush(bushes[j]);
+function setPose(a, name){
+  if (!a || a.pose === name || !SPRITES[name]) return;
+  a.pose = name; a.bd.innerHTML = SPRITES[name]; a.eyes = a.bd.querySelector('.eyes');
 }
-
-function newActor(kind, sprite, hRef, cxRef, fyRef, aspect){
-  var el = document.createElement('div');
-  el.className = 'actor';
-  el.dataset.kind = kind;
-  el.innerHTML = artHTML(sprite);
-  scene.appendChild(el);
-  var rec = {
-    el: el, kind: kind, sprite: sprite,
-    hRef: hRef, cxRef: cxRef, fyRef: fyRef, aspect: aspect || ART_W,
-    hit: false, born: S.t, phase: Math.random() * Math.PI * 2,
-    hopT: -1, hopDur: 420, hopH: 0,
-    dy: 0, dx: 0, dieAt: 0, dead: false,
-    lastHit: -1e9, popT: -1, enterT: S.t, enterDur: 320,
-    face: 1
-  };
-  actors.push(rec);
-  place(rec);
-  return rec;
+function place(a){
+  var s = a.slot(L());
+  var h = s.h * kz(), w = h * a.aspect;
+  var cx = s.x * kx(), fy = s.y * ky();
+  if (a.free){ cx = a.nx * FW; fy = a.ny * FH; }
+  cx = Math.min(Math.max(cx, SAFE.l + w / 2), Math.max(SAFE.l + w / 2, SAFE.r - w / 2));
+  fy = Math.min(Math.max(fy, SAFE.t + h), Math.max(SAFE.t + h, SAFE.b));
+  a.cx = cx; a.fy = fy; a.h = h; a.w = w;
+  a.el.style.width = w + 'px'; a.el.style.height = h + 'px';
+  a.el.style.left = (cx - w / 2) + 'px'; a.el.style.top = (fy - h) + 'px';
+  a.el.style.zIndex = String(Math.round(fy) * 2 + (a.kind === 'hero' ? 1 : 0));
+  /* 吊り糸の支点は画面上の外。糸が長いので小さな振れ角でも横から大きく入ってくる */
+  a.attachY = fy - h * 0.97;
+  a.L = Math.max(a.attachY + 80, FH * 0.8);
 }
+function hop(a, hFrac, dur){ if (!a) return; a.hopT = S.T; a.hopH = a.h * hFrac; a.hopDur = dur || 420; }
+function press(a){ if (!a) return; a.ss = 0.96; a.sv = 0; }
+function tempPose(a, name, ms){ if (!a) return; setPose(a, name); a.poseBack = S.T + ms; }
 
-function kill(rec, dur){
-  if (!rec || rec.dead) return;
-  rec.dead = true;
-  rec.dieAt = S.t + (dur || 0);
-}
-
-function clearActors(){
-  for (var i = actors.length - 1; i >= 0; i--){
-    actors[i].el.remove();
-  }
-  actors = []; peeks = []; smalls = [];
-  HERO = null; CRIT = null;
-  for (var j = 0; j < bushes.length; j++) bushes[j].el.remove();
-  bushes = [];
-}
-
-function setSprite(rec, name){
-  if (!rec || rec.sprite === name || !SPRITES[name]) return;
-  rec.sprite = name;
-  rec.el.innerHTML = artHTML(name);
-}
-
-function hop(rec, height, dur){
-  if (!rec) return;
-  rec.hopT = S.t; rec.hopH = height; rec.hopDur = dur || 420;
-}
-
-/* ---------- 茂み ---------- */
-function addBush(cxRef, fyRef, hRef){
-  var el = document.createElement('div');
-  el.className = 'bush';
-  el.innerHTML = BODY_BUSH;
-  bushEl.appendChild(el);
-  var b = { el: el, cxRef: cxRef, fyRef: fyRef, hRef: hRef, enterT: S.t };
-  bushes.push(b);
-  placeBush(b);
+function addBush(slot, delay){
+  var b = null;
+  for (var i = 0; i < BPOOL.length; i++){ if (!BPOOL[i].live){ b = BPOOL[i]; break; } }
+  if (!b) return null;
+  b.live = true; b.slot = slot; b.t0 = S.T + (delay || 0); b.rustle = -1e9; b.exitT = 0;
+  b.el.style.display = 'block'; b.el.style.opacity = '0';
+  bushes.push(b); placeBush(b);
   return b;
 }
-
 function placeBush(b){
-  var h = b.hRef * kz();
-  var w = h * BUSH_W;
-  var bh = w * BUSH_H;
-  var cx = b.cxRef * kx();
-  var fy = b.fyRef * ky();
-  cx = Math.min(Math.max(cx, SAFE.l + w / 2), Math.max(SAFE.l + w / 2, SAFE.r - w / 2));
-  fy = Math.min(Math.max(fy, SAFE.t + bh), SAFE.b);
-  b.w = w; b.h = bh; b.cx = cx; b.fy = fy;
-  b.el.style.width = w + 'px';
-  b.el.style.height = bh + 'px';
-  b.el.style.left = cx + 'px';
-  b.el.style.top = fy + 'px';
-  var path = b.el.querySelector('path');
-  if (path) path.style.strokeWidth = Math.max(5, w * 0.021) + 'px';
+  var s = b.slot(L());
+  var h = s.h * kz(), w = h * 0.66, bh = w * 0.70, pw = h * 2 / 3;
+  var cx = s.x * kx(), fy = s.y * ky();
+  cx = Math.min(Math.max(cx, SAFE.l + pw / 2), Math.max(SAFE.l + pw / 2, SAFE.r - pw / 2));
+  fy = Math.min(Math.max(fy, SAFE.t + h), Math.max(SAFE.t + h, SAFE.b)) + h * 0.03;
+  b.cx = cx; b.fy = fy; b.w = w; b.h = bh;
+  b.el.style.width = w + 'px'; b.el.style.height = bh + 'px';
+  b.el.style.left = (cx - w / 2) + 'px'; b.el.style.top = (fy - bh) + 'px';
+  b.el.style.zIndex = String(Math.round(fy) * 2 + 1);
 }
+function releaseBush(b){ b.live = false; b.el.style.display = 'none'; var i = bushes.indexOf(b); if (i >= 0) bushes.splice(i, 1); }
 
 /* ============================================================
-   音（WebAudio 合成のみ / 音声ファイル0）
+   音（WebAudio 合成 / ペンタトニック / 上限 -12dBFS）
+   声 → BUS → 4kHz 以上 -9dB の棚 → ソフトリミッタ(±1) → ×0.251(-12dB) → ミュート → 出力
    ============================================================ */
-var AC = null, master = null, noiseBuf = null;
-var lastSfx = {};
-
-function audioInit(){
+var AC = null, BUS = null, OUTG = null, MUTEG = null, AN = null, NB = null, muted = false, lastSnd = {};
+try { muted = localStorage.getItem('spidey-mute') === '1'; } catch (e) {}
+function audioUnlock(){
   try {
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     if (!AC){
       AC = new Ctx();
-      master = AC.createGain();
-      master.gain.value = 0.25;
-      master.connect(AC.destination);
-      var b = AC.createBuffer(1, 1, AC.sampleRate);
-      var s = AC.createBufferSource();
-      s.buffer = b; s.connect(master); s.start(0);
+      BUS = AC.createGain(); BUS.gain.value = 1;
+      var shelf = AC.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 4000; shelf.gain.value = -9;
+      var shaper = AC.createWaveShaper(), n = 2048, curve = new Float32Array(n);
+      for (var i = 0; i < n; i++){ var x = i / (n - 1) * 2 - 1; curve[i] = Math.tanh(1.6 * x) / Math.tanh(1.6); }
+      shaper.curve = curve;
+      OUTG = AC.createGain(); OUTG.gain.value = 0.2512;
+      MUTEG = AC.createGain(); MUTEG.gain.value = muted ? 0 : 1;
+      AN = AC.createAnalyser(); AN.fftSize = 2048;
+      BUS.connect(shelf); shelf.connect(shaper); shaper.connect(OUTG); OUTG.connect(MUTEG); MUTEG.connect(AC.destination);
+      OUTG.connect(AN);
+      /* iOS 解錠用の無音1サンプル */
+      var b = AC.createBuffer(1, 1, AC.sampleRate), src = AC.createBufferSource();
+      src.buffer = b; src.connect(AC.destination); src.start(0);
     }
-    if (AC.state === 'suspended' && AC.resume) AC.resume().catch(function(){});
+    if (AC.state !== 'running' && !document.hidden && AC.resume) AC.resume().catch(function(){});
   } catch (e){ S.audioErr++; }
 }
-
-function tone(type, f0, f1, dur, gain, at){
-  if (!AC) return;
-  var o = AC.createOscillator();
-  var g = AC.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f0, at);
-  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(gain, at + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g); g.connect(master);
-  o.start(at); o.stop(at + dur + 0.03);
+function vo(type, fA, fB, t, dur, peak){
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(fA, t);
+  if (fB && fB !== fA) o.frequency.exponentialRampToValueAtTime(fB, t + dur * 0.85);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(BUS); o.start(t); o.stop(t + dur + 0.02);
 }
-
-function noise(at, dur, gain, type, freq, q){
-  if (!AC) return;
-  if (!noiseBuf){
-    var n = Math.floor(AC.sampleRate * 0.6);
-    noiseBuf = AC.createBuffer(1, n, AC.sampleRate);
-    var d = noiseBuf.getChannelData(0);
-    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+function nz(t, dur, peak, type, fA, fB, q){
+  if (!NB){
+    var len = Math.floor(AC.sampleRate * 0.4); NB = AC.createBuffer(1, len, AC.sampleRate);
+    var d = NB.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   }
-  var src = AC.createBufferSource();
-  src.buffer = noiseBuf;
-  var f = AC.createBiquadFilter();
-  f.type = type || 'bandpass';
-  f.frequency.value = freq || 1200;
-  f.Q.value = q || 0.8;
-  var g = AC.createGain();
-  g.gain.setValueAtTime(gain, at);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  src.connect(f); f.connect(g); g.connect(master);
-  src.start(at); src.stop(at + dur + 0.02);
+  var s = AC.createBufferSource(); s.buffer = NB;
+  var f = AC.createBiquadFilter(); f.type = type; f.Q.value = q || 0.8;
+  f.frequency.setValueAtTime(fA, t); if (fB) f.frequency.exponentialRampToValueAtTime(fB, t + dur);
+  var g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(BUS); s.start(t); s.stop(t + dur + 0.02);
 }
-
-function sfx(name){
-  if (!AC) return;
+/* C D E G A → 上の C（1オクターブ上）→ また C から */
+var PENTA = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+var noteIx = -1, lastNoteAt = -1e9, sndLog = [];
+function snd(name, arg){
+  sndLog.push(name); if (sndLog.length > 40) sndLog.shift();
+  if (!AC || muted || AC.state !== 'running') return;
   try {
-    var gap = (name === 'tap') ? 28 : 34;
-    var n = S.now || performance.now();
-    if (lastSfx[name] && n - lastSfx[name] < gap) return;
-    lastSfx[name] = n;
-    var t = AC.currentTime + 0.008;
-    if (name === 'tap'){
-      tone('sine', 660, 0, 0.08, 0.55, t);
-    } else if (name === 'pop'){
-      tone('triangle', 880, 1320, 0.12, 0.5, t);
-    } else if (name === 'sparkle'){
-      tone('sine', 1320, 0, 0.06, 0.42, t);
-      tone('sine', 1760, 0, 0.06, 0.36, t + 0.055);
-      tone('sine', 2200, 0, 0.06, 0.32, t + 0.11);
-    } else if (name === 'cheer'){
-      tone('sine', 784, 0, 0.1, 0.5, t);
-      tone('sine', 1046, 0, 0.13, 0.5, t + 0.1);
-    } else if (name === 'fireworks'){
-      noise(t, 0.5, 0.5, 'bandpass', 700, 0.6);
-      tone('sine', 120, 55, 0.4, 0.55, t);
-      noise(t + 0.18, 0.22, 0.22, 'highpass', 2400, 0.5);
-      noise(t + 0.34, 0.3, 0.16, 'highpass', 3200, 0.5);
-    } else if (name === 'applause'){
-      for (var i = 0; i < 14; i++){
-        noise(t + i * 0.085 + Math.random() * 0.02, 0.07, 0.12, 'highpass', 2000, 0.5);
-      }
+    var key = name + (arg || '');
+    if (lastSnd[key] && S.T - lastSnd[key] < 22) return;
+    lastSnd[key] = S.T;
+    var t = AC.currentTime + 0.005;
+    if (name === 'xylo'){            /* タップ＝木琴 0.28s */
+      vo('sine', arg, 0, t, 0.28, 0.42);
+      vo('sine', arg * 2, 0, t, 0.08, 0.10);
+      vo('triangle', arg * 0.5, 0, t, 0.06, 0.08);
+      nz(t, 0.014, 0.10, 'lowpass', 2200, 0, 0.7);
+    } else if (name === 'bounce'){   /* 跳ねる 0.18s */
+      vo('sine', 300, 720, t, 0.18, 0.36); vo('triangle', 150, 360, t, 0.12, 0.10);
+    } else if (name === 'sparkle'){  /* キラキラ 0.24s（E6 G6 A6 → 4kHz 未満） */
+      vo('sine', 1318.5, 0, t, 0.12, 0.20); vo('sine', 1568, 0, t + 0.06, 0.12, 0.18); vo('sine', 1760, 0, t + 0.12, 0.12, 0.16);
+    } else if (name === 'thread'){   /* 糸 シュッ 0.16s */
+      nz(t, 0.16, 0.28, 'bandpass', 900, 2600, 1.4);
+    } else if (name === 'clear'){    /* 幕クリア C E G C 0.30s */
+      vo('triangle', 523.25, 0, t, 0.12, 0.26); vo('triangle', 659.25, 0, t + 0.06, 0.12, 0.26);
+      vo('triangle', 783.99, 0, t + 0.12, 0.12, 0.26); vo('triangle', 1046.5, 0, t + 0.18, 0.12, 0.26);
+    } else if (name === 'fire'){     /* 花火 ドン 0.28s */
+      vo('sine', 150, 48, t, 0.26, 0.5); nz(t, 0.28, 0.30, 'lowpass', 1600, 500, 0.6);
+      nz(t + 0.08, 0.18, 0.08, 'bandpass', 2400, 1800, 2);
+    } else if (name === 'greet'){    /* 手を振る G C 0.26s */
+      vo('sine', 783.99, 0, t, 0.12, 0.30); vo('sine', 1046.5, 0, t + 0.10, 0.16, 0.30);
     }
-    S.soundN++;
-    S.sync = performance.now();
+    S.sounds++;
   } catch (e){ S.audioErr++; }
 }
+function tapNote(){
+  if (S.T - lastNoteAt < 1200) noteIx = (noteIx + 1) % PENTA.length; else noteIx = 0;
+  lastNoteAt = S.T;
+  snd('xylo', PENTA[noteIx]);
+}
+var sndBtn = $('snd'), btnPress = -1e9;
+function applyMute(){
+  sndBtn.className = muted ? 'off' : '';
+  if (MUTEG && AC){ try { MUTEG.gain.setTargetAtTime(muted ? 0 : 1, AC.currentTime, 0.01); } catch (e){ MUTEG.gain.value = muted ? 0 : 1; } }
+}
+applyMute();
 
 /* ============================================================
-   エフェクト（プール + WAAPI）
+   エフェクト（プールを循環で使い回す）
    ============================================================ */
-function makePool(cls, max){
-  var free = [], used = new Set();
-  return {
-    get: function(){
-      var el = free.pop();
-      if (!el){
-        if (used.size >= max){
-          var it = used.values().next();
-          if (!it.done){ el = it.value; used.delete(el); }
-        }
-        if (!el){
-          el = document.createElement('div');
-          el.className = cls;
-          fxEl.appendChild(el);
-        }
-      }
-      used.add(el);
-      return el;
-    },
-    release: function(el){
-      if (used.has(el)){ used.delete(el); el.style.opacity = '0'; free.push(el); }
-    }
-  };
-}
-
-var ripples = makePool('ripple', 14);
-var stars   = makePool('star', 90);
-var glows   = makePool('glow', 8);
-
-function ripple(x, y){
-  S.rippleN++;
-  var el = ripples.get();
-  el.style.left = x + 'px';
-  el.style.top = y + 'px';
-  var a = el.animate([
-    { transform: 'translate(-50%,-50%) scale(.18)', opacity: .95 },
-    { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }
-  ], { duration: 520, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'none' });
-  a.onfinish = function(){ ripples.release(el); };
-  a.oncancel = a.onfinish;
-}
-
-function starBurst(x, y, n, spread, dur){
+function stars(x, y, n, spd, big){
+  var k = kz(), base = Math.random() * 6.28;
   for (var i = 0; i < n; i++){
-    var el = stars.get();
-    var ang = (i / n) * Math.PI * 2 + Math.random() * 0.6;
-    var dist = spread * (0.5 + Math.random() * 0.7);
-    var size = 12 + Math.random() * 16;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.width = size + 'px';
-    el.style.height = size + 'px';
-    el.style.background = (Math.random() < 0.28) ? '#FFFFFF' : '#FFC93C';
-    var a = el.animate([
-      { transform: 'translate(-50%,-50%) translate(0px,0px) scale(.35) rotate(0deg)', opacity: 1 },
-      { transform: 'translate(-50%,-50%) translate(' + (Math.cos(ang) * dist) + 'px,' + (Math.sin(ang) * dist) + 'px) scale(1) rotate(' + (120 + Math.random() * 240) + 'deg)', opacity: 0 }
-    ], { duration: dur || 620, easing: 'cubic-bezier(.15,.6,.3,1)', fill: 'none' });
-    a.onfinish = (function(e){ return function(){ stars.release(e); }; })(el);
-    a.oncancel = a.onfinish;
+    var p = STARS[starIx]; starIx = (starIx + 1) % STARS.length;
+    var a = base + i / n * 6.283, v = (spd || 330) * k * (0.8 + Math.random() * 0.4);
+    p.on = true; p.t0 = S.T; p.dur = big ? 900 : 600; p.x = x; p.y = y;
+    p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v - 120 * k; p.g = 900 * k;
+    p.r0 = Math.random() * 90; p.vr = (Math.random() - 0.5) * 540; p.s0 = (big ? 1.4 : 1.0) * Math.max(0.7, k * 1.1);
   }
 }
-
-function glow(x, y, r, dur){
-  var el = glows.get();
-  el.style.left = x + 'px';
-  el.style.top = y + 'px';
-  el.style.width = r * 2 + 'px';
-  el.style.height = r * 2 + 'px';
-  var a = el.animate([
-    { transform: 'translate(-50%,-50%) scale(.35)', opacity: .95 },
-    { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 0 }
-  ], { duration: dur || 700, easing: 'ease-out', fill: 'none' });
-  a.onfinish = function(){ glows.release(el); };
-  a.oncancel = a.onfinish;
+function ring(x, y, scale){
+  var p = RINGS[ringIx]; ringIx = (ringIx + 1) % RINGS.length;
+  p.on = true; p.t0 = S.T; p.dur = 460; p.x = x; p.y = y; p.s = (scale || 1) * Math.max(0.7, kz());
 }
-
-function centerOf(rec){
-  return { x: rec.cx + rec.dx, y: rec.fy + rec.dy - rec.h * 0.5 };
-}
-
-function handOf(rec){
-  var hm = HAND[rec.sprite] || HAND.stand;
-  return {
-    x: (rec.cx - rec.w / 2) + (hm[0] / 200) * rec.w,
-    y: (rec.fy - rec.h) + (hm[1] / 300) * rec.h
-  };
+function shot(x0, y0, x1, y1){
+  var p = SHOTS[shotIx]; shotIx = (shotIx + 1) % SHOTS.length;
+  var dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy) || 1;
+  p.on = true; p.t0 = S.T; p.x = x0; p.y = y0; p.len = len; p.ang = Math.atan2(dy, dx) * 180 / Math.PI - 90;
 }
 
 /* ============================================================
-   入力（pointerdown のみ / マルチタッチ / 判定は枠±24px）
+   入力（pointerdown 即反応 / pointerId ごとに対象を分ける / 判定 +24px）
    ============================================================ */
-var ptrs = new Map();
-
-function pick(list, x, y){
+var ptrs = new Map(), lastTouch = 0, nextWave = 40000;
+function heroHand(){
+  if (!HERO || !HERO.landed || HERO.leaving) return null;
+  var hp = handPt(HERO.pose);
+  return { x: HERO.cx - HERO.w / 2 + hp[0] / 200 * HERO.w, y: HERO.fy - HERO.h + hp[1] / 300 * HERO.h };
+}
+function pick(x, y, pid){
   var best = null, bd = Infinity;
-  for (var i = 0; i < list.length; i++){
-    var r = list[i];
-    if (r.dead || r.hit) continue;
-    var b = r.el.getBoundingClientRect();
-    var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-    if (x >= b.left - 24 && x <= b.right + 24 && y >= b.top - 24 && y <= b.bottom + 24){
-      var d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
-      if (d < bd){ bd = d; best = r; }
+  for (var i = 0; i < actors.length; i++){
+    var a = actors[i];
+    if (!a.live || a.leaving || a.popT || S.T < a.t0) continue;
+    /* 同じ体を別の指が同時に取り合わない（2本指 → 2体が別々に反応） */
+    if (a.claim !== -1 && a.claim !== pid && S.T - a.claimAt < 400) continue;
+    var cx = a.cx, top = a.fy - a.h, bot = a.fy;
+    if (x >= cx - a.w / 2 - 24 && x <= cx + a.w / 2 + 24 && y >= top - 24 && y <= bot + 24){
+      var my = (top + bot) / 2, d = (x - cx) * (x - cx) + (y - my) * (y - my);
+      if (a.kind === 'hero') d += 1e7;
+      if (d < bd){ bd = d; best = a; }
     }
   }
   return best;
 }
-
 function onDown(e){
   try {
-    audioInit();
-    S.taps++;
-    var x = e.clientX, y = e.clientY;
-    var t = S.now;
-
-    /* どの状態でも画面のどこを触っても小さく反応（波紋＋ポン音） */
-    ripple(x, y);
-    sfx('tap');
-
-    if (S.state === 'ACT1'){
-      var h = pick(peeks, x, y);
-      if (h && t - h.lastHit > 120){ h.lastHit = t; foundPeek(h, false); }
-    } else if (S.state === 'ACT3'){
-      var s = pick(smalls, x, y);
-      if (s && t - s.lastHit > 120){ s.lastHit = t; popSmall(s, false); }
-    } else if (S.state === 'INTRO'){
-      if (S.t > 120) go('ACT1');
-    }
-
-    ptrs.set(e.pointerId, { x: x, y: y, at: t });
     if (e.cancelable) e.preventDefault();
-  } catch (err){
-    S.errors++;
-  }
-}
-
-function onMove(e){
-  try {
-    if (!ptrs.has(e.pointerId)) return;
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, at: S.now });
+    var x = e.clientX, y = e.clientY;
+    var r = sndBtn.getBoundingClientRect();
+    if (x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10){
+      audioUnlock();
+      muted = !muted; applyMute(); btnPress = S.T;
+      try { localStorage.setItem('spidey-mute', muted ? '1' : '0'); } catch (e2){}
+      return;
+    }
+    audioUnlock();
+    S.taps++; lastTouch = S.T; nextWave = S.T + 40000;
+    ptrs.set(e.pointerId, { x:x, y:y, at:S.T });
+    ring(x, y, 1); stars(x, y, 6, 330);
+    tapNote();
+    var a = pick(x, y, e.pointerId);
+    if (a){ a.claim = e.pointerId; a.claimAt = S.T; react(a); }
+    else {
+      var h = heroHand();
+      if (h) shot(h.x, h.y, x, y); else shot(x + (x < FW / 2 ? 1 : -1) * FW * 0.12, -20, x, y);
+      snd('thread');
+    }
+    if (S.state === 'INTRO' && S.t > 700) go('ACT1');
   } catch (err){ S.errors++; }
 }
-
-function onUp(e){
-  try { ptrs.delete(e.pointerId); } catch (err){ S.errors++; }
+function onMove(e){
+  try { var p = ptrs.get(e.pointerId); if (p){ p.x = e.clientX; p.y = e.clientY; p.at = S.T; } } catch (err){ S.errors++; }
 }
-
-var rootEl = document.getElementById('root');
-rootEl.addEventListener('pointerdown', onDown, { passive: false });
-rootEl.addEventListener('pointermove', onMove, { passive: true });
-rootEl.addEventListener('pointerup', onUp, { passive: true });
-rootEl.addEventListener('pointercancel', onUp, { passive: true });
-rootEl.addEventListener('pointerleave', onUp, { passive: true });
-rootEl.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-window.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-window.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive: false });
+function onUp(e){
+  try {
+    ptrs.delete(e.pointerId);
+    for (var i = 0; i < actors.length; i++) if (actors[i].claim === e.pointerId) actors[i].claim = -1;
+  } catch (err){ S.errors++; }
+}
+function react(a){
+  press(a);
+  var cy = a.fy - a.h * 0.55;
+  if (a.kind === 'peek'){
+    if (!a.hit) foundPeek(a); else { hop(a, 0.08, 360); snd('bounce'); if (a.bush) a.bush.rustle = S.T; }
+  } else if (a.kind === 'mini'){
+    popMini(a);
+  } else if (a.kind === 'hero'){
+    hop(a, 0.06, 380); if (!S.finale && !S.done) tempPose(a, 'cheer', 650); snd('bounce'); stars(a.cx, cy - a.h * 0.2, 4, 260);
+  } else if (a.kind === 'spider'){
+    hop(a, 0.25, 360); snd('bounce');
+  } else if (a.kind === 'waver'){
+    hop(a, 0.1, 380); snd('greet'); stars(a.cx, cy, 6, 260);
+  }
+}
+rootEl.addEventListener('pointerdown', onDown, { passive:false });
+rootEl.addEventListener('pointermove', onMove, { passive:true });
+rootEl.addEventListener('pointerup', onUp, { passive:true });
+rootEl.addEventListener('pointercancel', onUp, { passive:true });
+document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+document.addEventListener('selectstart', function(e){ e.preventDefault(); });
 document.addEventListener('dragstart', function(e){ e.preventDefault(); });
+document.addEventListener('touchstart', function(e){ if (e.cancelable) e.preventDefault(); }, { passive:false });
+document.addEventListener('touchmove', function(e){ if (e.cancelable) e.preventDefault(); }, { passive:false });
+document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive:false });
+['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, { passive:false }); });
 
 /* ============================================================
-   状態機械
+   状態機械: INTRO → ACT1 → ACT2 → ACT3 → INTRO …（どの幕も時間で必ず進む）
    ============================================================ */
+var log = [];
 function go(name){
-  var prev = S.state;
-  stateLog.push({ from: prev, to: name, at: Math.round(performance.now()) });
-  if (stateLog.length > 60) stateLog.shift();
-  S.state = name;
-  S.t = 0;
-  if (name === 'ACT1') enterAct1();
-  else if (name === 'ACT2') enterAct2();
-  else if (name === 'ACT3') enterAct3();
-  else enterIntro();
+  log.push({ from:S.state, to:name, at:Math.round(S.T) }); if (log.length > 60) log.shift();
+  S.state = name; S.t = 0;
+  for (var i = 0; i < actors.length; i++){ var a = actors[i]; if (!a.leaving && a.kind !== 'waver'){ a.leaving = true; a.exitT = S.T; } }
+  for (var j = 0; j < bushes.length; j++) if (!bushes[j].exitT) bushes[j].exitT = S.T;
+  HERO = null; SPI = null;
+  if (name === 'INTRO') enterIntro(); else if (name === 'ACT1') enterAct1(); else if (name === 'ACT2') enterAct2(); else enterAct3();
+  snd('thread');
 }
-
-function paintSky(){
-  S.palette = (S.palette + 1) % PALETTES.length;
-  var on  = skies[S.palette % 2];
-  var off = skies[(S.palette + 1) % 2];
-  on.style.background = PALETTES[S.palette];
-  on.classList.add('on');
-  off.classList.remove('on');
-}
-
 function enterIntro(){
-  clearActors();
-  var L = lay().intro;
-  S.cycle++;
-  if (S.cycle > 1) paintSky();
-  else { skies[0].style.background = PALETTES[0]; skies[0].classList.add('on'); }
-
-  HERO = newActor('hero', 'walk', L.h, L.x, L.y);
-  HERO.dy = -(FH * 1.05);
-  HERO.landed = false;
-  threadEl.style.opacity = '1';
-  threadEl.style.height = '0px';
-  threadEl.style.left = HERO.cx + 'px';
+  S.cycle++; S.finale = false; S.done = false;
+  HERO = spawn('hero', 'walk', function(l){ return l.intro; }, { delay:150, th0:(S.cycle % 2 ? -1.35 : 1.35) });
+  HERO.basePose = 'stand';
 }
-
 function enterAct1(){
-  clearActors();
-  threadEl.style.opacity = '0';
-  var A = lay().act1;
-  peeks = [];
-  for (var i = 0; i < A.spots.length; i++){
-    var sp = A.spots[i];
-    var r = newActor('peek', 'surprise', A.h, sp.x, sp.y);
-    r.enterT = S.t + i * 130;
-    r.enterDur = 340;
-    r.phase = i * 1.4;
-    peeks.push(r);
-    var b = addBush(sp.x, sp.y, A.h);
-    b.enterT = r.enterT;
+  S.found = 0; S.finishAt = -1; S.autoAt = 6000;
+  for (var i = 0; i < 3; i++){
+    (function(i){
+      var slot = function(l){ return l.act1[i]; };
+      var p = spawn('peek', 'surprise', slot, { delay:150 + i * 150, th0:(i % 2 ? 1.35 : -1.35) });
+      p.bush = addBush(slot, 100 + i * 120);
+    })(i);
   }
-  S.found = 0;
-  S.finishAt = -1;
-  S.autoAt = 6000;
-  sfx('pop');
 }
-
 function enterAct2(){
-  clearActors();
-  var A = lay().act2;
-  HERO = newActor('hero', 'point', A.heroH, A.heroX, A.heroY);
-  threadEl.style.opacity = '0.85';
-  var hm = handOf(HERO);
-  threadEl.style.left = hm.x + 'px';
-  threadEl.style.height = Math.max(0, hm.y) + 'px';
-  S.hand = hm;
-
-  var spd = A.spider;
-  CRIT = newActor('critter', null, spd.h, spd.x, spd.y, 1);
-  CRIT.el.innerHTML = SPIDER_MARK;
-  CRIT.cx = spd.x * kx();
-  CRIT.fy = spd.y * ky();
-  CRIT.h = spd.h * kz();
-  CRIT.w = CRIT.h;
-  placePx(CRIT);
-  var d = Math.sqrt(Math.pow(hm.x - CRIT.cx, 2) + Math.pow((CRIT.fy - CRIT.h / 2) - hm.y, 2));
-  /* 到達判定の半径ぶんを引いて、無操作なら約11秒で手元に着く速さ */
-  S.crawl = Math.max(FH * 0.02, (d - CRIT.h * 0.55) / 11.0);
-  S.done = false;
-  S.autoHome = false;
-  S.go2at = 0;
-  S.autoAt = 12000;
+  HERO = spawn('hero', 'point', function(l){ return l.act2.hero; }, { delay:150, th0:-1.35 });
+  SPI = spawn('spider', 'spider', function(l){ return l.act2.spider; }, { delay:420, th0:1.2, hang:true, aspect:1 });
+  S.done = false; S.autoHome = false; S.go3At = 0; S.autoAt = 12000; S.crawl = 0;
 }
-
 function enterAct3(){
-  clearActors();
-  threadEl.style.opacity = '0';
-  var A = lay().act3;
-  HERO = newActor('hero', 'stand', A.heroH, A.heroX, A.heroY);
-  smalls = [];
-  S.spawned = 0;
-  S.popped = 0;
-  S.finale = false;
-  S.finaleAt = -1;
-  S.fw = 0;
-  S.appl2 = false;
-  S.spawnTimes = [0, 400, 800, 1200, 1600];
-  S.spots = A.spots;
-  S.miniH = A.miniH;
+  HERO = spawn('hero', 'stand', function(l){ return l.act3.hero; }, { delay:150, th0:1.35 });
+  S.spawned = 0; S.popped = 0; S.finale = false; S.finaleAt = 0; S.fw = 0;
 }
-
-/* ---------- ACT1 の的 ---------- */
-function foundPeek(rec, auto){
-  if (rec.hit) return;
-  rec.hit = true;
-  setSprite(rec, 'cheer');
-  hop(rec, rec.h * 0.16, 420);
-  var c = centerOf(rec);
-  starBurst(c.x, c.y, 8, Math.min(FW, FH) * 0.10, 560);
-  glow(c.x, c.y, rec.h * 0.34, 520);
-  if (auto) sfx('pop'); else sfx('sparkle');
+function foundPeek(a){
+  if (a.hit) return;
+  a.hit = true; setPose(a, 'cheer'); hop(a, 0.16, 440);
+  if (a.bush) a.bush.rustle = S.T;
+  var cy = a.fy - a.h * 0.6;
+  stars(a.cx, cy, 8, 380, true); ring(a.cx, cy, 1.4); snd('sparkle'); snd('bounce');
   S.found++;
-  if (S.found === 3 && S.finishAt < 0) S.finishAt = S.t + 700;
+  if (S.found >= 3 && S.finishAt < 0){ S.finishAt = S.t + 1000; snd('clear'); }
 }
-
-/* ---------- ACT3 の的 ---------- */
-function popSmall(rec, auto){
-  if (rec.hit) return;
-  rec.hit = true;
-  rec.popT = S.t;
-  var c = centerOf(rec);
-  starBurst(c.x, c.y, 9, Math.min(FW, FH) * 0.11, 640);
-  glow(c.x, c.y, rec.h * 0.55, 620);
-  if (auto) sfx('pop'); else sfx('sparkle');
+function popMini(a){
+  if (a.hit) return;
+  a.hit = true; a.popT = S.T; setPose(a, 'cheer');
+  var cy = a.fy - a.h * 0.55;
+  stars(a.cx, cy, 9, 400, true); ring(a.cx, cy, 1.2); snd('sparkle');
   S.popped++;
   if (S.popped >= 5 && !S.finale){
-    S.finale = true;
-    S.finaleAt = S.t;
-    S.fw = 0;
-    setSprite(HERO, 'cheer');
-    hop(HERO, HERO.h * 0.10, 520);
-    sfx('fireworks');
-    sfx('applause');
-    S.fwTimes = [120, 620, 1180, 1700, 2300];
-    S.fwSpots = [];
-    for (var i = 0; i < S.fwTimes.length; i++){
-      S.fwSpots.push([0.16 + Math.random() * 0.66, 0.16 + Math.random() * 0.34]);
-    }
+    S.finale = true; S.finaleAt = S.t; S.fw = 0;
+    if (HERO){ setPose(HERO, 'cheer'); HERO.poseBack = 0; hop(HERO, 0.10, 520); }
+    snd('clear');
+    S.fwT = [300, 800, 1300, 1800, 2350];
+    S.fwP = []; for (var i = 0; i < 5; i++) S.fwP.push([0.15 + Math.random() * 0.7, 0.12 + Math.random() * 0.26]);
   }
 }
+function act2Done(){
+  if (S.done || !SPI) return;
+  S.done = true;
+  var cy = SPI.fy - SPI.h / 2;
+  stars(SPI.cx, cy, 10, 360, true); ring(SPI.cx, cy, 1.3);
+  SPI.leaving = true; SPI.exitT = S.T; SPI.popT = S.T;
+  if (HERO){ setPose(HERO, 'cheer'); HERO.poseBack = 0; hop(HERO, 0.07, 480); }
+  snd('clear'); S.go3At = S.t + 1100;
+}
 
-/* ============================================================
-   更新
-   ============================================================ */
-function update(){
-  var t = S.t;
-
+function update(dt){
+  var t = S.t, i, a;
   if (S.state === 'INTRO'){
-    if (HERO){
-      if (!HERO.landed){
-        var k = Math.min(1, t / 1800);
-        var e = 1 - Math.pow(1 - k, 3);
-        HERO.dy = -(FH * 1.05) * (1 - e);
-        var headY = HERO.fy + HERO.dy - HERO.h * 0.82;
-        threadEl.style.height = Math.max(0, headY) + 'px';
-        if (k >= 1){
-          HERO.landed = true;
-          setSprite(HERO, 'stand');
-          hop(HERO, HERO.h * 0.05, 380);
-          sfx('pop');
-        }
-      } else {
-        HERO.dy = 0;
-        threadEl.style.opacity = '0';
-      }
-    }
     if (t >= 3000) go('ACT1');
-
   } else if (S.state === 'ACT1'){
     if (t >= S.autoAt){
-      for (var j = 0; j < peeks.length; j++){
-        if (!peeks[j].hit) foundPeek(peeks[j], true);
-      }
+      for (i = 0; i < actors.length; i++){ a = actors[i]; if (a.kind === 'peek' && !a.leaving && !a.hit) foundPeek(a); }
       S.autoAt = Infinity;
     }
     if (S.finishAt > 0 && t >= S.finishAt) go('ACT2');
-
   } else if (S.state === 'ACT2'){
-    if (CRIT && HERO && S.hand && !S.done){
-      var target = null, speed = S.crawl;
-      var pts = [];
-      ptrs.forEach(function(v){ pts.push(v); });
-      if (pts.length){
-        var best = null, bd = Infinity;
-        for (var k2 = 0; k2 < pts.length; k2++){
-          var d0 = Math.pow(pts[k2].x - CRIT.cx, 2) + Math.pow(pts[k2].y - (CRIT.fy - CRIT.h / 2), 2);
-          if (d0 < bd){ bd = d0; best = pts[k2]; }
-        }
-        if (best && S.now - best.at < 2500){
-          target = { x: best.x, y: best.y };
-          speed = FH * 0.16;
-        }
+    if (SPI && HERO && !S.done && SPI.landed && HERO.landed){
+      if (!SPI.free){ SPI.free = true; SPI.nx = SPI.cx / FW; SPI.ny = SPI.fy / FH; }
+      var hand = heroHand();
+      if (!S.crawl){
+        var d0 = Math.hypot(hand.x - SPI.cx, hand.y - (SPI.fy - SPI.h / 2));
+        S.crawl = Math.max(FH * 0.02, (d0 - SPI.h * 0.6) / 9.5);
       }
-      if (!target){
-        target = S.hand;
-        speed = S.autoHome ? FH * 0.55 : S.crawl;
-      }
-      var dx = target.x - CRIT.cx, dy = target.y - (CRIT.fy - CRIT.h / 2);
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 2){
-        var step = Math.min(d, speed * (S.dt / 1000));
-        CRIT.cx += (dx / d) * step;
-        CRIT.fy += (dy / d) * step;
-        CRIT.cx = Math.min(Math.max(CRIT.cx, SAFE.l + CRIT.w / 2), SAFE.r - CRIT.w / 2);
-        CRIT.fy = Math.min(Math.max(CRIT.fy, SAFE.t + CRIT.h), SAFE.b);
-        placePx(CRIT);
-        CRIT.face = dx >= 0 ? 1 : -1;
-      }
-      var hx = CRIT.cx - S.hand.x;
-      var hy = (CRIT.fy - CRIT.h / 2) - S.hand.y;
-      if (Math.sqrt(hx * hx + hy * hy) < CRIT.h * 0.55) act2Done();
-      if (t >= S.autoAt && !S.done){
-        S.autoHome = true;
-        if (t >= S.autoAt + 2500) act2Done();
-      }
+      var target, speed = S.crawl, best = null, bd = Infinity;
+      ptrs.forEach(function(p){
+        var d = Math.pow(p.x - SPI.cx, 2) + Math.pow(p.y - (SPI.fy - SPI.h / 2), 2);
+        if (d < bd && S.T - p.at < 2500){ bd = d; best = p; }
+      });
+      if (best){ target = best; speed = FH * 0.32; }
+      else { target = hand; speed = S.autoHome ? FH * 0.6 : S.crawl; }
+      var dx = target.x - SPI.cx, dy = target.y - (SPI.fy - SPI.h / 2), dd = Math.sqrt(dx * dx + dy * dy);
+      if (dd > 2){
+        var step = Math.min(dd, speed * dt / 1000);
+        SPI.cx += dx / dd * step; SPI.fy += dy / dd * step;
+        SPI.cx = Math.min(Math.max(SPI.cx, SAFE.l + SPI.w / 2), SAFE.r - SPI.w / 2);
+        SPI.fy = Math.min(Math.max(SPI.fy, SAFE.t + SPI.h), SAFE.b);
+        SPI.vx = dx / dd * step / Math.max(1, dt);
+        SPI.nx = SPI.cx / FW; SPI.ny = SPI.fy / FH;
+        SPI.el.style.left = (SPI.cx - SPI.w / 2) + 'px'; SPI.el.style.top = (SPI.fy - SPI.h) + 'px';
+        SPI.attachY = SPI.fy - SPI.h * 0.97;
+      } else SPI.vx = 0;
+      if (Math.hypot(SPI.cx - hand.x, (SPI.fy - SPI.h / 2) - hand.y) < SPI.h * 0.6) act2Done();
+      if (t >= S.autoAt){ S.autoHome = true; if (t >= S.autoAt + 2600) act2Done(); }
     }
-    if (S.go2at > 0 && t >= S.go2at) go('ACT3');
-
+    if (S.go3At > 0 && t >= S.go3At) go('ACT3');
   } else if (S.state === 'ACT3'){
-    while (S.spawned < 5 && t >= S.spawnTimes[S.spawned]){
-      var sp = S.spots[S.spawned];
-      var sm = newActor('small', 'surprise', S.miniH, sp.x, sp.y);
-      sm.enterT = t;
-      sm.enterDur = 300;
-      sm.phase = S.spawned * 1.1;
-      sm.autoAt = t + 3000;
-      smalls.push(sm);
-      sfx('pop');
+    while (S.spawned < 5 && t >= 500 + S.spawned * 400){
+      (function(k){
+        var m = spawn('mini', 'surprise', function(l){ return { x:l.act3.minis[k].x, y:l.act3.minis[k].y, h:l.act3.mh }; },
+                      { hang:true, th0:(k % 2 ? 1.35 : -1.35) });
+        m.auto = S.T + 600 + 3000;
+      })(S.spawned);
       S.spawned++;
     }
-    for (var m = 0; m < smalls.length; m++){
-      var sc = smalls[m];
-      if (!sc.hit && t >= sc.autoAt) popSmall(sc, true);
+    for (i = 0; i < actors.length; i++){
+      a = actors[i];
+      if (a.kind === 'mini' && !a.hit && !a.leaving && S.T >= a.auto) popMini(a);
     }
     if (S.finale){
       var ft = t - S.finaleAt;
-      while (S.fw < S.fwTimes.length && ft >= S.fwTimes[S.fw]){
-        var pos = S.fwSpots[S.fw];
-        var px = pos[0] * FW, py = pos[1] * FH;
-        starBurst(px, py, 18, Math.min(FW, FH) * 0.22, 900);
-        glow(px, py, Math.min(FW, FH) * 0.22, 700);
-        S.fw++;
+      while (S.fw < 5 && ft >= S.fwT[S.fw]){
+        var px = S.fwP[S.fw][0] * FW, py = S.fwP[S.fw][1] * FH;
+        stars(px, py, 16, 520, true); ring(px, py, 2.2); snd('fire'); S.fw++;
       }
-      if (ft > 900 && !S.appl2){ S.appl2 = true; sfx('applause'); }
-      if (ft >= 6000) go('INTRO');
+      if (ft >= 5200) go('INTRO');
     }
   }
-}
-
-function act2Done(){
-  if (S.done) return;
-  S.done = true;
-  var c = centerOf(CRIT);
-  starBurst(c.x, c.y, 10, Math.min(FW, FH) * 0.10, 620);
-  glow(c.x, c.y, CRIT.h * 0.9, 600);
-  kill(CRIT, 260);
-  setSprite(HERO, 'cheer');
-  hop(HERO, HERO.h * 0.07, 480);
-  sfx('cheer');
-  S.go2at = S.t + 900;
+  /* 40秒触らなければ、小さいクモの子が糸で降りてきて手を振る（幕の自動進行とは別の刺激） */
+  if (S.T - lastTouch >= 40000 && S.T >= nextWave && !WAVER){
+    WAVER = spawn('waver', 'wave', function(l){ return l.waver; }, { hang:true, th0:-1.35 });
+    WAVER.leaveAt = S.T + 5600;
+    nextWave = S.T + 40000;
+  }
+  if (WAVER && !WAVER.leaving && S.T >= WAVER.leaveAt){ WAVER.leaving = true; WAVER.exitT = S.T; }
 }
 
 /* ============================================================
-   描画
+   描画（毎フレーム書くのは transform と opacity だけ）
    ============================================================ */
-function render(ts){
-  for (var i = actors.length - 1; i >= 0; i--){
+var RC = {};
+function easeOut3(k){ return 1 - Math.pow(1 - k, 3); }
+function render(dt){
+  var T = S.T, i, k;
+  /* 空の色替わり・光の明滅はゆっくりなので、値が変わったときだけ書く（全面の再合成を減らす） */
+  var w1 = (0.5 - 0.5 * Math.cos(T / 60000 * 6.283)).toFixed(2), w2 = (Math.max(0, Math.sin(T / 90000 * 6.283)) * 0.6).toFixed(2);
+  var bo = (0.28 + 0.14 * Math.sin(T / 4200)).toFixed(2);
+  if (w1 !== RC.w1){ RC.w1 = w1; skies[1].style.opacity = w1; }
+  if (w2 !== RC.w2){ RC.w2 = w2; skies[2].style.opacity = w2; }
+  if (bo !== RC.bo){ RC.bo = bo; beamsEl.style.opacity = bo; }
+  var big = Math.max(FW, FH);
+  for (i = 0; i < clouds.length; i++){
+    var cl = clouds[i], cw = cl.w * big, span = FW + cw * 2;
+    var cx = ((cl.x0 * span + T / 1000 * cl.v * kz()) % span) - cw;
+    cl.el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (cl.y * FH + Math.sin(T / 5000 + i) * 6).toFixed(1) + 'px)';
+  }
+  var amps = [3, 8, 16];
+  for (i = 0; i < 3; i++){
+    var lx = Math.sin(T / 14000 * 6.283 + i * 0.6) * amps[i], ly = Math.sin(T / 9000 * 6.283 + i) * amps[i] * 0.3;
+    var lt = 'translate(' + (Math.round(lx * 4) / 4) + 'px,' + (Math.round(ly * 4) / 4) + 'px)';
+    if (lt !== RC['l' + i]){ RC['l' + i] = lt; layers[i].style.transform = lt; }
+  }
+  for (i = 0; i < POLLEN.length; i++){
+    var pp = POLLEN[i], spanP = FW + 80;
+    var px = ((pp.x0 * spanP + T / 1000 * pp.sp * kz()) % spanP) - 40;
+    var py = pp.y * FH + Math.sin(T / 1400 + pp.ph) * 30 * kz();
+    pp.el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) scale(' + (1 + 0.25 * Math.sin(T / 700 + pp.ph)).toFixed(3) + ')';
+    pp.el.style.opacity = (0.55 + 0.4 * Math.sin(T / 900 + pp.ph)).toFixed(3);
+  }
+  sndBtn.style.transform = T - btnPress < 160 ? 'scale(.92)' : 'none';
+
+  for (i = actors.length - 1; i >= 0; i--){
     var a = actors[i];
-    if (a.dieAt && S.t >= a.dieAt){
-      a.el.remove();
-      actors.splice(i, 1);
-      if (a === HERO) HERO = null;
-      if (a === CRIT) CRIT = null;
-      continue;
-    }
-    var dx = 0, dy = 0, sc = 1, op = 1;
-    var dying = a.dead;
-
-    if (a.enterT !== undefined && S.t < a.enterT + a.enterDur){
-      var ek = Math.max(0, (S.t - a.enterT) / a.enterDur);
-      var eb = 1 + 1.7 * Math.pow(ek - 1, 3) + 1.7 * Math.pow(ek - 1, 2);
-      sc *= 0.45 + 0.55 * (isFinite(eb) ? Math.min(1.12, eb) : 1);
-      op *= Math.min(1, ek * 2.2);
-    }
-
-    if (a.hopT >= 0){
-      var hk = (S.t - a.hopT) / a.hopDur;
-      if (hk >= 1){ a.hopT = -1; }
-      else if (hk > 0) dy -= Math.sin(Math.PI * hk) * a.hopH;
-    }
-
-    if (a.kind === 'hero') dy += a.dy || 0;
-    if (a.kind === 'critter'){
-      dy += Math.sin((S.t / 1000) * 9) * 1.6;
-    }
-    if (a.kind === 'peek' && !a.hit){
-      /* 茂みの陰から上下する。下へは沈めない（足が茂みから出ない） */
-      dy -= (0.5 + 0.5 * Math.sin((S.t / 1000) * 2.2 + a.phase)) * FH * 0.010;
-    }
-    if (a.kind === 'small'){
-      if (!a.hit) dy += Math.sin((S.t / 1000) * 2.6 + a.phase) * FH * 0.008;
-      else {
-        var pk = Math.min(1, (S.t - a.popT) / 340);
-        sc *= 1 - 0.45 * pk;
-        op *= 1 - pk;
-        dy -= pk * a.h * 0.10;
+    if (T < a.t0){ a.bd.style.opacity = '0'; a.sh.style.opacity = '0'; a.rope.style.opacity = '0'; continue; }
+    var th = 0, op = 1, ropeOp = 0, extra = 0;
+    k = (T - a.t0) / 600;
+    /* 入場: 画面上の外の支点から糸でスイング（0.6秒・ease-out） */
+    if (k < 1){
+      th = a.th0 * (1 - easeOut3(k));
+      op = Math.min(1, (T - a.t0) / 80);
+      ropeOp = 1;
+    } else {
+      if (!a.landed){
+        a.landed = true; a.ss = a.hang ? 0.97 : 0.94; a.sv = 0; a.landT = T;
+        if (a.kind === 'hero' && a.pose === 'walk') setPose(a, a.basePose);
+        if (a.kind === 'waver') snd('greet');
+        if (a.kind === 'peek' || a.kind === 'hero') snd('bounce');
       }
+      if (a.hang){
+        th = Math.sin(T / 1100 + a.phase) * 0.012;
+        if (a.kind === 'waver') th = Math.sin(T / 260) * 0.02;
+        if (a.kind === 'spider' && a.free) th = 0;
+        ropeOp = 1;
+      } else ropeOp = Math.max(0, 1 - (T - a.landT) / 260);
     }
-    if (dying) op = Math.max(0, Math.min(1, (a.dieAt - S.t) / 260));
-
-    var flip = (a.kind === 'critter' && a.face === -1) ? -1 : 1;
-    a.el.style.transform = 'translate(-50%,-100%) translate(' + dx + 'px,' + dy + 'px) scale(' + (sc * flip) + ',' + sc + ')';
-    a.el.style.opacity = op;
+    /* 退場: 糸で上へ巻き上げ（0.45秒） */
+    if (a.leaving){
+      var ek = (T - a.exitT) / 450;
+      if (ek >= 1){ release(a); continue; }
+      if (!a.popT){ extra = -easeOut3(Math.min(1, ek)) * (a.fy + 40); ropeOp = 1; th = 0; }
+      op = 1 - Math.max(0, ek - 0.5) * 2;
+    }
+    var swx = a.L * Math.sin(th), swy = -a.L * (1 - Math.cos(th));
+    if (a.free) { swx = 0; swy = 0; }
+    var hy = 0;
+    if (a.hopT >= 0){
+      var hk = (T - a.hopT) / a.hopDur;
+      if (hk >= 1) a.hopT = -1; else if (hk > 0) hy = -Math.sin(Math.PI * hk) * a.hopH;
+    }
+    /* バネ（押した瞬間 0.96 → 戻る） */
+    var stepMs = Math.min(dt, 32);
+    a.sv += (-(a.ss - 1) * 0.0009 - a.sv * 0.018) * stepMs; a.ss += a.sv * stepMs;
+    if (Math.abs(a.ss - 1) < 0.0005 && Math.abs(a.sv) < 0.00005){ a.ss = 1; a.sv = 0; }
+    /* 呼吸 1.8秒周期 上下2%（足元基準の縦伸び） */
+    var br = a.kind === 'spider' ? 0 : Math.sin(T / 1800 * 6.283 + a.phase) * 0.02;
+    var sx = a.ss * (1 - br * 0.5), sy = a.ss * (1 + br);
+    var bob = 0;
+    if (a.kind === 'peek' && !a.hit) bob = -(0.5 + 0.5 * Math.sin(T / 1000 * 2.2 + a.phase)) * a.h * 0.02;
+    if (a.kind === 'mini' && !a.hit) bob = Math.sin(T / 1000 * 2.6 + a.phase) * a.h * 0.02;
+    if (a.kind === 'spider') bob = Math.sin(T / 110) * 1.5;
+    if (a.popT){
+      var pk = Math.min(1, (T - a.popT) / 340);
+      sx *= 1 + 0.35 * pk; sy *= 1 + 0.35 * pk; op *= 1 - pk; bob -= pk * a.h * 0.12;
+      if (pk >= 1 && !a.leaving){ release(a); continue; }
+    }
+    var tx = swx, ty = swy + hy + bob + extra;
+    var rot = th * 57.2958;
+    a.dx = tx; a.dy = ty;
+    a.bd.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+    a.bd.style.opacity = op.toFixed(3);
+    var air = Math.min(1, Math.abs(hy + swy + extra) / (a.h * 0.25));
+    a.sh.style.opacity = (a.hang ? 0 : op * (1 - air) * (k < 1 ? easeOut3(k) : 1)).toFixed(3);
+    a.sh.style.transform = 'scale(' + (1 - air * 0.4).toFixed(3) + ')';
+    /* 糸（入場・退場・吊り下がり中） */
+    if (ropeOp > 0.01){
+      var topX = a.cx, topY = a.attachY - a.L;
+      var endX = a.cx + swx, endY = a.attachY + swy + hy + bob + extra;
+      if (a.free){ topX = a.cx; endX = a.cx; endY = a.attachY + bob + hy; topY = -40; }
+      var rdx = endX - topX, rdy = endY - topY, rl = Math.max(0, Math.sqrt(rdx * rdx + rdy * rdy));
+      var ang = Math.atan2(rdy, rdx) * 57.2958 - 90;
+      a.rope.style.transform = 'translate(' + topX.toFixed(1) + 'px,' + topY.toFixed(1) + 'px) rotate(' + ang.toFixed(2) + 'deg) scale(' + Math.max(0.6, kz()).toFixed(3) + ',' + (rl / 100).toFixed(3) + ')';
+      a.rope.style.opacity = (ropeOp * op).toFixed(3);
+    } else a.rope.style.opacity = '0';
+    /* まばたき */
+    if (a.eyes){
+      if (T >= a.blinkAt){ a.blinkEnd = T + 130; a.blinkAt = T + 2200 + Math.random() * 2800; }
+      a.eyes.style.transform = T < a.blinkEnd ? 'scaleY(0.12)' : 'none';
+    }
+    if (a.poseBack && T >= a.poseBack){ a.poseBack = 0; setPose(a, a.basePose === 'walk' ? 'stand' : a.basePose); }
   }
 
-  for (var j = 0; j < bushes.length; j++){
-    var b = bushes[j];
-    var bk = b.enterT === undefined ? 1 : Math.max(0, Math.min(1, (S.t - b.enterT) / 340));
-    var bb = 1 + 1.7 * Math.pow(bk - 1, 3) + 1.7 * Math.pow(bk - 1, 2);
-    var bs = 0.45 + 0.55 * (isFinite(bb) ? Math.min(1.08, bb) : 1);
-    b.el.style.transform = 'translate(-50%,-100%) scale(' + bs + ')';
-    b.el.style.opacity = bk > 0 ? 1 : 1;
+  for (i = bushes.length - 1; i >= 0; i--){
+    var b = bushes[i];
+    if (T < b.t0){ b.el.style.opacity = '0'; continue; }
+    var bk = Math.min(1, (T - b.t0) / 420), bs = 0.3 + 0.7 * easeOut3(bk) + Math.sin(bk * Math.PI) * 0.08;
+    var rk = (T - b.rustle) / 500, rr = rk < 1 ? Math.sin(rk * Math.PI * 4) * (1 - rk) * 5 : Math.sin(T / 1300 + i) * 0.8;
+    var bop = 1;
+    if (b.exitT){
+      var xk = (T - b.exitT) / 380; if (xk >= 1){ releaseBush(b); continue; }
+      bs *= 1 - xk * 0.7; bop = 1 - xk;
+    }
+    b.el.style.transform = 'rotate(' + rr.toFixed(2) + 'deg) scale(' + bs.toFixed(3) + ')';
+    b.el.style.opacity = bop.toFixed(3);
   }
 
-  if (S.sync){
-    S.lastSync = { soundAt: S.sync, paintAt: performance.now() };
-    S.sync = 0;
+  for (i = 0; i < STARS.length; i++){
+    var p = STARS[i]; if (!p.on) continue;
+    var sk = (T - p.t0) / p.dur;
+    if (sk >= 1){ p.on = false; p.el.style.opacity = '0'; continue; }
+    var st = (T - p.t0) / 1000;
+    var sxp = p.x + p.vx * st, syp = p.y + p.vy * st + 0.5 * p.g * st * st;
+    var ss = p.s0 * (sk < 0.15 ? sk / 0.15 : 1 - (sk - 0.15) * 0.6);
+    p.el.style.transform = 'translate(' + sxp.toFixed(1) + 'px,' + syp.toFixed(1) + 'px) rotate(' + (p.r0 + p.vr * st).toFixed(1) + 'deg) scale(' + ss.toFixed(3) + ')';
+    p.el.style.opacity = (1 - sk * sk).toFixed(3);
+  }
+  for (i = 0; i < RINGS.length; i++){
+    var rg = RINGS[i]; if (!rg.on) continue;
+    var gk = (T - rg.t0) / rg.dur;
+    if (gk >= 1){ rg.on = false; rg.el.style.opacity = '0'; continue; }
+    rg.el.style.transform = 'translate(' + rg.x.toFixed(1) + 'px,' + rg.y.toFixed(1) + 'px) scale(' + ((0.2 + easeOut3(gk) * 0.9) * rg.s).toFixed(3) + ')';
+    rg.el.style.opacity = (1 - gk).toFixed(3);
+  }
+  /* 糸がシュッ: 0.12秒で伸び、0.22秒で消える */
+  for (i = 0; i < SHOTS.length; i++){
+    var sh = SHOTS[i]; if (!sh.on) continue;
+    var hk2 = (T - sh.t0) / 340;
+    if (hk2 >= 1){ sh.on = false; sh.el.style.opacity = '0'; continue; }
+    var grow = Math.min(1, (T - sh.t0) / 120);
+    sh.el.style.transform = 'translate(' + sh.x.toFixed(1) + 'px,' + sh.y.toFixed(1) + 'px) rotate(' + sh.ang.toFixed(2) + 'deg) scale(' + Math.max(0.6, kz()).toFixed(3) + ',' + (easeOut3(grow) * sh.len / 100).toFixed(3) + ')';
+    sh.el.style.opacity = (hk2 < 0.35 ? 1 : 1 - (hk2 - 0.35) / 0.65).toFixed(3);
   }
 }
 
 /* ============================================================
-   ループ
+   ループ / 裏に回ったら音と rAF を止める / 回転は幕の途中から続く
    ============================================================ */
-var lastTs = 0;
-
+var rafId = 0, lastTs = 0, running = false, fpsFrames = [];
 function frame(ts){
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
   try {
     if (!lastTs) lastTs = ts;
-    var dt = ts - lastTs;
+    var dt = Math.max(0, Math.min(50, ts - lastTs));
     lastTs = ts;
-    if (dt < 0) dt = 0;
-    if (dt > 120) dt = 120;
-    S.dt = dt;
-    S.t += dt;
-    S.now = ts;
-    update();
-    render(ts);
-  } catch (e){
-    S.errors++;
+    fpsFrames.push(ts); if (fpsFrames.length > 600) fpsFrames.shift();
+    S.T += dt; S.t += dt;
+    update(dt);
+    render(dt);
+  } catch (e){ S.errors++; }
+}
+function start(){ if (running) return; running = true; lastTs = 0; rafId = requestAnimationFrame(frame); rootEl.classList.remove('paused'); }
+function stop(){ running = false; cancelAnimationFrame(rafId); rafId = 0; rootEl.classList.add('paused'); }
+function onVis(){
+  if (document.hidden){
+    stop();
+    ptrs.clear();
+    if (AC && AC.state === 'running' && AC.suspend) AC.suspend().catch(function(){});
+  } else {
+    start();
+    if (AC && AC.state !== 'running' && AC.resume) AC.resume().catch(function(){});
   }
 }
+document.addEventListener('visibilitychange', onVis);
+window.addEventListener('pagehide', function(){ stop(); if (AC && AC.suspend) AC.suspend().catch(function(){}); });
+window.addEventListener('pageshow', function(){ if (!document.hidden) start(); });
 
-/* ============================================================
-   起動・再レイアウト
-   ============================================================ */
+var relayoutN = 0;
 function relayout(){
-  /* 回転中に這っているクモは、画面に対する相対位置を保つ */
-  var nx = null, ny = null;
-  if (CRIT && FW > 1 && FH > 1){ nx = CRIT.cx / FW; ny = CRIT.fy / FH; }
-  measure();
-  placeAll();
-  if (CRIT && nx !== null){
-    CRIT.cx = nx * FW;
-    CRIT.fy = ny * FH;
-    placePx(CRIT);
-  }
-  if (S.state === 'ACT2' && HERO){
-    S.hand = handOf(HERO);
-    threadEl.style.left = S.hand.x + 'px';
-    threadEl.style.height = Math.max(0, S.hand.y) + 'px';
-  }
-  if (S.state === 'INTRO' && HERO){
-    threadEl.style.left = HERO.cx + 'px';
-  }
+  relayoutN++;
+  measure(); placeSway();
+  for (var i = 0; i < actors.length; i++) place(actors[i]);
+  for (var j = 0; j < bushes.length; j++) placeBush(bushes[j]);
 }
+var rlTimer = 0;
+function relayoutSoon(){ relayout(); clearTimeout(rlTimer); rlTimer = setTimeout(relayout, 160); }
+window.addEventListener('resize', relayoutSoon);
+window.addEventListener('orientationchange', relayoutSoon);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', relayoutSoon);
 
-measure();
-stateLog.push({ from: null, to: 'INTRO', at: 0 });
-enterIntro();
-requestAnimationFrame(frame);
+measure(); placeSway();
+go('INTRO');
+if (!document.hidden) start(); else rootEl.classList.add('paused');
 
-window.addEventListener('resize', relayout);
-window.addEventListener('orientationchange', function(){ setTimeout(relayout, 120); });
-if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
-
-/* 検証用（画面には何も出ない） */
+/* 検証用フック（画面には何も出さない） */
 window.__spidey = {
-  get state(){ return S.state; },
-  get t(){ return Math.round(S.t); },
-  get actors(){ return actors.length; },
-  get errors(){ return S.errors; },
-  get taps(){ return S.taps; },
-  get sounds(){ return S.soundN; },
-  get ripples(){ return S.rippleN; },
-  get audioErr(){ return S.audioErr; },
-  get lastSync(){ return S.lastSync; },
-  get audioState(){ return AC ? AC.state : 'none'; },
-  get log(){ return stateLog.slice(); },
-  get field(){ return { w: Math.round(FW), h: Math.round(FH), left:0, top:0,
-                        safe: { l: SAFE.l, r: SAFE.r, t: SAFE.t, b: SAFE.b } }; },
-  get viewport(){ return { w: innerWidth, h: innerHeight }; },
-  sprites: Object.keys(SPRITES),
-  snapshot: function(){
-    var out = [];
-    for (var i = 0; i < actors.length; i++){
-      var a = actors[i], b = a.el.getBoundingClientRect();
-      out.push({ kind: a.kind, sprite: a.sprite, hit: a.hit,
-                 x: Math.round(b.left), y: Math.round(b.top),
-                 w: Math.round(b.width), h: Math.round(b.height),
-                 op: Math.round(parseFloat(a.el.style.opacity || '1') * 100) / 100 });
-    }
-    var bs = [];
-    for (var j = 0; j < bushes.length; j++){
-      var bb = bushes[j].el.getBoundingClientRect();
-      bs.push({ x: Math.round(bb.left), y: Math.round(bb.top),
-                w: Math.round(bb.width), h: Math.round(bb.height) });
-    }
-    return { state: S.state, t: Math.round(S.t), fw: Math.round(FW), fh: Math.round(FH),
-             actors: out, bushes: bs };
-  }
+  get state(){ return S.state; }, get t(){ return Math.round(S.t); }, get T(){ return Math.round(S.T); },
+  get errors(){ return S.errors; }, get audioErr(){ return S.audioErr; }, get taps(){ return S.taps; },
+  get sounds(){ return S.sounds; }, get sndLog(){ return sndLog.slice(); }, get noteIx(){ return noteIx; },
+  get audioState(){ return AC ? AC.state : 'none'; }, get muted(){ return muted; }, get running(){ return running; },
+  get log(){ return log.slice(); }, get relayouts(){ return relayoutN; },
+  get domCount(){ return document.getElementsByTagName('*').length; },
+  get actors(){ return actors.map(function(a){ return { kind:a.kind, pose:a.pose, hit:a.hit, leaving:a.leaving,
+    x:Math.round(a.cx), y:Math.round(a.fy), w:Math.round(a.w), h:Math.round(a.h) }; }); },
+  get field(){ return { w:FW, h:FH, safe:SAFE }; },
+  fps: function(ms){ var now = performance.now(), n = 0; for (var i = 0; i < fpsFrames.length; i++) if (fpsFrames[i] > now - ms) n++; return n / (ms / 1000); },
+  peakDb: function(){ if (!AN) return null; var b = new Float32Array(AN.fftSize); AN.getFloatTimeDomainData(b); var m = 0; for (var i = 0; i < b.length; i++) m = Math.max(m, Math.abs(b[i])); return m ? 20 * Math.log10(m) : -Infinity; },
+  skip: function(ms){ S.T += ms; S.t += ms; lastTouch -= 0; },
+  idle: function(ms){ lastTouch -= ms; nextWave -= ms; },
+  go: go
 };
-
-})();
-</script>
-<style>
-#sndBtn{position:fixed;
-  top:max(40px,env(safe-area-inset-top));
-  left:max(40px,env(safe-area-inset-left));
-  width:72px;height:72px;border-radius:50%;border:0;padding:0;margin:0;
-  background:rgba(255,255,255,.72);
-  box-shadow:0 3px 10px rgba(16,19,25,.14);
-  display:flex;align-items:center;justify-content:center;
-  -webkit-appearance:none;appearance:none;z-index:100;cursor:pointer;
-  transition:transform .12s ease,background .2s ease,opacity .2s ease;
-  touch-action:none;-webkit-tap-highlight-color:transparent;}
-#sndBtn svg{display:block;width:38px;height:38px}
-#sndBtn .slash{opacity:0;transition:opacity .18s ease}
-#sndBtn.off .slash{opacity:1}
-#sndBtn.off{background:rgba(255,255,255,.45)}
-#sndBtn:active{transform:scale(.93)}
-</style>
-<script>
-(function(){
-  var CSS_OK = true;
-  var b = document.createElement('button');
-  b.id = 'sndBtn';
-  b.type = 'button';
-  b.setAttribute('aria-label', '\u304a\u3068');
-  b.innerHTML =
-    '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
-    '<path d="M6 15 L13 15 L22 7 L22 33 L13 25 L6 25 Z" fill="#1B4B9C"/>' +
-    '<path d="M27 14 Q32 20 27 26" fill="none" stroke="#1B4B9C" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M31 10 Q39 20 31 30" fill="none" stroke="#1B4B9C" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path class="slash" d="M7 6 L33 34" fill="none" stroke="#D7263D" stroke-width="4.6" stroke-linecap="round"/>' +
-    '</svg>';
-  document.body.appendChild(b);
-
-  var muted = false;
-  function apply(){
-    var g = window.__muteGain, c = window.__muteCtx;
-    if (g && c) {
-      var v = muted ? 0 : 1;
-      try {
-        g.gain.cancelScheduledValues(c.currentTime);
-        g.gain.setTargetAtTime(v, c.currentTime, 0.01);
-      } catch (e) { try { g.gain.value = v; } catch (e2) {} }
-    }
-    b.className = muted ? 'off' : '';
-  }
-  window.__applyMute = apply;
-  try {
-    if (window.localStorage && localStorage.getItem('spidey-mute') === '1') { muted = true; }
-  } catch (e) {}
-  apply();
-
-  function toggle(){
-    muted = !muted;
-    apply();
-    try { localStorage.setItem('spidey-mute', muted ? '1' : '0'); } catch (e2) {}
-  }
-  /* キャラの当たり判定に隠れても必ず拾う（capture 段で先に処理する） */
-  window.addEventListener('pointerdown', function(e){
-    var r = b.getBoundingClientRect();
-    if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 &&
-        e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10){
-      e.preventDefault();
-      e.stopPropagation();
-      toggle();
-    }
-  }, true);
-  b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); });
 })();
 </script>
 </body>

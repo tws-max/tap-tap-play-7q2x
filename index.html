@@ -74,6 +74,28 @@
   </div>
 </div>
 <script>
+/* 音のオン/オフ用フック（AudioContext の出力を1か所で握る） */
+(function(){
+  var Orig = window.AudioContext || window.webkitAudioContext;
+  if (!Orig) return;
+  function Wrapped(){
+    var ctx = new Orig();
+    try {
+      var g = ctx.createGain();
+      g.gain.value = 1;
+      g.connect(ctx.destination);
+      Object.defineProperty(ctx, 'destination', { configurable: true, get: function(){ return g; } });
+      window.__muteGain = g;
+      window.__muteCtx = ctx;
+    } catch (e) {}
+    return ctx;
+  }
+  Wrapped.prototype = Orig.prototype;
+  try { window.AudioContext = Wrapped; } catch (e) {}
+  try { window.webkitAudioContext = Wrapped; } catch (e) {}
+})();
+</script>
+<script>
 (function(){
 "use strict";
 
@@ -981,6 +1003,64 @@ window.__spidey = {
   }
 };
 
+})();
+</script>
+<style>
+#sndBtn{position:fixed;
+  top:max(40px,env(safe-area-inset-top));
+  left:max(40px,env(safe-area-inset-left));
+  width:72px;height:72px;border-radius:50%;border:0;padding:0;margin:0;
+  background:rgba(255,255,255,.72);
+  box-shadow:0 3px 10px rgba(16,19,25,.14);
+  display:flex;align-items:center;justify-content:center;
+  -webkit-appearance:none;appearance:none;z-index:60;cursor:pointer;
+  transition:transform .12s ease,background .2s ease,opacity .2s ease;
+  touch-action:none;-webkit-tap-highlight-color:transparent;}
+#sndBtn svg{display:block;width:38px;height:38px}
+#sndBtn .slash{opacity:0;transition:opacity .18s ease}
+#sndBtn.off .slash{opacity:1}
+#sndBtn.off{background:rgba(255,255,255,.45)}
+#sndBtn:active{transform:scale(.93)}
+</style>
+<script>
+(function(){
+  var CSS_OK = true;
+  var b = document.createElement('button');
+  b.id = 'sndBtn';
+  b.type = 'button';
+  b.setAttribute('aria-label', '\u304a\u3068');
+  b.innerHTML =
+    '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
+    '<path d="M6 15 L13 15 L22 7 L22 33 L13 25 L6 25 Z" fill="#1B4B9C"/>' +
+    '<path d="M27 14 Q32 20 27 26" fill="none" stroke="#1B4B9C" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M31 10 Q39 20 31 30" fill="none" stroke="#1B4B9C" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path class="slash" d="M7 6 L33 34" fill="none" stroke="#D7263D" stroke-width="4.6" stroke-linecap="round"/>' +
+    '</svg>';
+  document.body.appendChild(b);
+
+  var muted = false;
+  function apply(){
+    var g = window.__muteGain, c = window.__muteCtx;
+    if (g && c) {
+      var v = muted ? 0 : 1;
+      try { g.gain.setTargetAtTime(v, c.currentTime, 0.008); }
+      catch (e) { try { g.gain.value = v; } catch (e2) {} }
+    }
+    b.className = muted ? 'off' : '';
+  }
+  try {
+    if (window.localStorage && localStorage.getItem('spidey-mute') === '1') { muted = true; }
+  } catch (e) {}
+  apply();
+
+  b.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    muted = !muted;
+    apply();
+    try { localStorage.setItem('spidey-mute', muted ? '1' : '0'); } catch (e2) {}
+  }, { passive: false });
+  b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); });
 })();
 </script>
 </body>
